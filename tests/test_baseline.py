@@ -1,6 +1,7 @@
 """Verify the existing local entity and configuration behavior."""
 
 from datetime import UTC, datetime
+import logging
 from unittest.mock import patch
 
 import pytest
@@ -56,6 +57,38 @@ def test_disconnect_marks_entities_unavailable(manager: PetlibroMqttManager) -> 
         manager._connection_changed(True)
         assert not manager.available
     assert seen == [False]
+
+
+def test_availability_logging(
+    manager: PetlibroMqttManager, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Log only transitions, including inactivity and broker disconnects."""
+    logger = "custom_components.petlibro_local.coordinator"
+    caplog.set_level(logging.INFO, logger=logger)
+    with patch(
+        "custom_components.petlibro_local.coordinator.time.time", return_value=1000
+    ):
+        manager.last_seen = 999
+        manager._notify()
+        manager.last_seen = 820
+        manager._availability_tick(None)
+        manager._availability_tick(None)
+        manager._connection_changed(False)
+        manager._connection_changed(True)
+        manager.last_seen = 1000
+        manager._notify()
+        manager._notify()
+        manager._connection_changed(False)
+    assert [
+        (record.levelno, record.getMessage())
+        for record in caplog.records
+        if record.name == logger
+    ] == [
+        (logging.INFO, "Fountain is unavailable"),
+        (logging.INFO, "Fountain is available again"),
+        (logging.INFO, "Fountain is unavailable"),
+    ]
+
 
 def test_timestamps() -> None:
     """Translate valid timestamps and preserve unknown values."""

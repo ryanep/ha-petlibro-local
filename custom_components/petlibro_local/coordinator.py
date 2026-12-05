@@ -53,6 +53,7 @@ class PetlibroMqttManager:
         self.name: str = entry.data[CONF_NAME]
         self.state: dict[str, Any] = {}
         self.last_seen = 0.0
+        self._last_reported_available: bool | None = None
         self._listeners: set[Callable[[], None]] = set()
         self._unsubscribe: Callable[[], None] | None = None
         self._cancel_timer: Callable[[], None] | None = None
@@ -190,6 +191,13 @@ class PetlibroMqttManager:
 
     @callback
     def _notify(self) -> None:
+        available = self.available
+        if available != self._last_reported_available:
+            if not available:
+                _LOGGER.info("%s is unavailable", self.name)
+            elif self._last_reported_available is False:
+                _LOGGER.info("%s is available again", self.name)
+            self._last_reported_available = available
         for listener in self._listeners:
             listener()
 
@@ -242,17 +250,10 @@ class PetlibroMqttManager:
         if isinstance(current_weight, int | float):
             self._weight_seen_at = time.time()
 
-        first_message = self.last_seen == 0
         was_available = self.available
         self.state.update(update)
         self.state["lastCommand"] = payload.get("cmd")
         self.last_seen = time.time()
-        if first_message:
-            _LOGGER.info(
-                "Received first PLWF106 telemetry for %s on %s",
-                self.device_id,
-                message.topic,
-            )
 
         command = payload.get("cmd")
         response_topic = message.topic.removesuffix("/post") + "/sub"
