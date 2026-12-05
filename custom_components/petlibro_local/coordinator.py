@@ -410,8 +410,13 @@ class PetlibroMqttManager:
 
     def _record_drink(self, previous: Any, current: Any) -> None:
         """Record a plausible drinking-related weight drop."""
-        if not isinstance(previous, int | float) or not isinstance(
-            current, int | float
+        if (
+            not isinstance(previous, int | float)
+            or not isinstance(current, int | float)
+            or isinstance(previous, bool)
+            or isinstance(current, bool)
+            or previous < 0
+            or current < 0
         ):
             return
         drop = float(previous) - float(current)

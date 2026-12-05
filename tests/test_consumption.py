@@ -99,6 +99,10 @@ def test_water_volume() -> None:
         (500, 510, 999),
         (1000, 400, 999),
         (500, float("nan"), 999),
+        (20, True, 999),
+        (20, -1, 999),
+        (True, 0, 999),
+        (-1, 0, 999),
     ],
 )
 def test_ignore_unreliable_drink_estimates(
@@ -110,6 +114,27 @@ def test_ignore_unreliable_drink_estimates(
         manager._record_drink(previous, current)
     assert manager.drinking_history == []
     assert manager._daily_consumption == 0
+
+
+def test_restore_malformed_history(manager: PetlibroMqttManager) -> None:
+    """Ignore malformed history entries while retaining valid local totals."""
+    manager._restore_consumption(
+        {"daily_consumption": 20, "drinking_history": "invalid"}
+    )
+    assert manager.drinking_history == []
+    assert manager.state["dailyConsumption"] == 20
+    manager._restore_consumption(
+        {
+            "daily_consumption": 20,
+            "drinking_history": [
+                None,
+                {"timestamp": "invalid", "grams": 10},
+                {"timestamp": 123, "grams": float("nan")},
+                {"timestamp": 456, "grams": 20},
+            ],
+        }
+    )
+    assert manager.drinking_history == [{"timestamp": 456.0, "grams": 20.0}]
 
 
 def test_midnight_tick_preserves_previous_day(manager: PetlibroMqttManager) -> None:
