@@ -10,6 +10,7 @@ from custom_components.petlibro_local.coordinator import PetlibroMqttManager
 from homeassistant.core import HomeAssistant
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import dt as dt_util
 
 
@@ -33,8 +34,14 @@ async def test_unavailable_broker(
             side_effect=ConfigEntryNotReady("MQTT disconnected"),
         ) as status,
     ):
-        with pytest.raises(ConfigEntryNotReady, match="MQTT"):
+        with pytest.raises(ConfigEntryNotReady) as caught:
             await manager.async_setup()
+    assert caught.value.translation_domain == "petlibro_local"
+    assert caught.value.translation_key == "mqtt_unavailable"
+    translations = await async_get_translations(hass, "en", "exceptions", {"petlibro_local"})
+    assert translations["component.petlibro_local.exceptions.mqtt_unavailable.message"] == (
+        "Home Assistant MQTT is not available"
+    )
     subscribe.assert_not_awaited()
     status.assert_not_called()
 
@@ -100,6 +107,8 @@ async def test_entry_unloads_subscriptions(
         else:
             assert entry.state is ConfigEntryState.SETUP_RETRY
             assert not hass.states.get("sensor.fountain_water_weight")
+            assert entry.error_reason_translation_domain == "petlibro_local"
+            assert entry.error_reason_translation_key == "subscription_not_ready"
         assert await hass.config_entries.async_unload(entry.entry_id)
         await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.NOT_LOADED

@@ -30,6 +30,14 @@
       "already_configured": "This fountain is already configured"
     }
   },
+  "exceptions": {
+    "mqtt_unavailable": {
+      "message": "Home Assistant MQTT is not available"
+    },
+    "subscription_not_ready": {
+      "message": "Petlibro MQTT subscription is not ready"
+    }
+  },
   "entity": {
     "binary_sensor": {
       "cleaning_due": {"name": "Cleaning due"},

@@ -126,7 +126,10 @@ class PetlibroMqttManager:
             not await mqtt.async_wait_for_mqtt_client(self.hass)
             or not mqtt.is_connected(self.hass)
         ):
-            raise ConfigEntryNotReady("Home Assistant MQTT is not available")
+            raise ConfigEntryNotReady(
+                translation_domain=DOMAIN,
+                translation_key="mqtt_unavailable",
+            )
         self.entry.async_on_unload(
             mqtt.async_subscribe_connection_status(self.hass, self._connection_changed)
         )
@@ -156,7 +159,8 @@ class PetlibroMqttManager:
             await self._async_resynchronize()
         except (TimeoutError, HomeAssistantError) as error:
             raise ConfigEntryNotReady(
-                "Petlibro MQTT subscription is not ready"
+                translation_domain=DOMAIN,
+                translation_key="subscription_not_ready",
             ) from error
 
     @callback
