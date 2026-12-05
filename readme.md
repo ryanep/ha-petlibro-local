@@ -1,7 +1,5 @@
 # Petlibro Local for Home Assistant
 
-![Petlibro Local](custom_components/petlibro_local/brand/icon.png)
-
 A native Home Assistant integration for the wired Petlibro Dockstream 2 Smart Fountain (PLWF106), using Home Assistant's MQTT integration.
 
 An independent community integration, not affiliated with Petlibro.
