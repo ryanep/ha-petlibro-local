@@ -1,6 +1,7 @@
 """Verify startup connection checks before entities are registered."""
 
 from datetime import timedelta
+import time
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
@@ -38,10 +39,12 @@ async def test_unavailable_broker(
             await manager.async_setup()
     assert caught.value.translation_domain == "petlibro_local"
     assert caught.value.translation_key == "mqtt_unavailable"
-    translations = await async_get_translations(hass, "en", "exceptions", {"petlibro_local"})
-    assert translations["component.petlibro_local.exceptions.mqtt_unavailable.message"] == (
-        "Home Assistant MQTT is not available"
+    translations = await async_get_translations(
+        hass, "en", "exceptions", {"petlibro_local"}
     )
+    assert translations[
+        "component.petlibro_local.exceptions.mqtt_unavailable.message"
+    ] == ("Home Assistant MQTT is not available")
     subscribe.assert_not_awaited()
     status.assert_not_called()
 
@@ -94,7 +97,7 @@ async def test_entry_unloads_subscriptions(
                 if setup_succeeds
                 else HomeAssistantError("MQTT disconnected")
             ),
-        ),
+        ) as resynchronize,
     ):
         assert await hass.config_entries.async_setup(entry.entry_id) is setup_succeeds
         await hass.async_block_till_done()
@@ -104,6 +107,24 @@ async def test_entry_unloads_subscriptions(
             assert manager._listeners
             assert manager.state["dailyConsumption"] == 0
             assert manager.state["yesterdayConsumption"] == 25
+            manager._connection_changed(False)
+            assert not manager.available
+            manager._subscription_ready()
+            await hass.async_block_till_done()
+            assert resynchronize.await_count == 2
+            manager.set_local_option("cleaning_interval", 10)
+            manager._weight_seen_at = time.time()
+            manager._record_drink(100, 80)
+            assert manager.state["dailyConsumption"] == 20
+            assert await hass.config_entries.async_reload(entry.entry_id)
+            await hass.async_block_till_done()
+            assert not manager._listeners
+            manager = entry.runtime_data
+            assert entry.state is ConfigEntryState.LOADED
+            assert manager.cleaning_interval == 10
+            assert manager.state["dailyConsumption"] == 20
+            assert manager.state["yesterdayConsumption"] == 25
+            assert not manager.available
         else:
             assert entry.state is ConfigEntryState.SETUP_RETRY
             assert not hass.states.get("sensor.fountain_water_weight")
@@ -113,7 +134,8 @@ async def test_entry_unloads_subscriptions(
         await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.NOT_LOADED
     assert not manager._listeners
-    unsubscribe.assert_called_once_with()
-    disconnect_status.assert_called_once_with()
-    disconnect_ready.assert_called_once_with()
-    cancel_timer.assert_called_once_with()
+    expected_unloads = 2 if setup_succeeds else 1
+    assert unsubscribe.call_count == expected_unloads
+    assert disconnect_status.call_count == expected_unloads
+    assert disconnect_ready.call_count == expected_unloads
+    assert cancel_timer.call_count == expected_unloads

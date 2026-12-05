@@ -122,6 +122,7 @@ class PetlibroMqttManager:
         if self._rollover_consumption():
             self._save_consumption()
         self._update_consumption_state()
+        self.entry.async_on_unload(self._async_flush_consumption)
 
         if (
             not await mqtt.async_wait_for_mqtt_client(self.hass)
@@ -466,6 +467,10 @@ class PetlibroMqttManager:
 
     def _save_consumption(self) -> None:
         self._store.async_delay_save(self._consumption_snapshot, 1)
+
+    async def _async_flush_consumption(self) -> None:
+        """Persist pending estimates before the entry can be reloaded."""
+        await self._store.async_save(self._consumption_snapshot())
 
     @property
     def drinking_history(self) -> list[DrinkEstimate]:
