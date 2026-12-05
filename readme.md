@@ -161,7 +161,7 @@ The integration follows the [Home Assistant integration quality scale](https://c
 
 Outstanding quality improvements and validation:
 
-- [ ] Reach more than 95% test coverage in every integration module. The coordinator remains below this threshold.
+- [x] Reach more than 95% test coverage in every integration module.
 - [ ] Verify normal installation, reconnect and reload behavior on a physical PLWF106 with an authorized local MQTT connection.
 - [ ] Confirm reservoir readings, consumption persistence, maintenance reminders and supported controls against the physical device.
 - [ ] Confirm diagnostics do not expose sensitive data from an actual installation.

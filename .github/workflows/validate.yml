@@ -44,3 +44,4 @@ jobs:
       - run: python -m mypy
       - run: python -m coverage run -m pytest
       - run: python -m coverage report
+      - run: python -m coverage report --include='*/petlibro_local/coordinator.py' --precision=2 --fail-under=95.01

@@ -50,3 +50,25 @@ def test_received_water_state(
     assert "wifiPassword" not in manager.state
     assert "content" not in manager.state
     listener.assert_called_once_with()
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        ({"data": None, "currentWeight": 120}, 120),
+        ({"content": []}, 100),
+        ({"content": [{"weight": 130}, {"other": 1}, None]}, 130),
+        ({"content": [None, {"other": 1}]}, 100),
+    ],
+)
+def test_partial_measurements(
+    manager: PetlibroMqttManager, data: dict, expected: int
+) -> None:
+    """Retain prior measurements when samples omit weight or percentage."""
+    manager.state.update(currentWeight=100, weightPercent=40)
+    with patch("time.time", return_value=1000):
+        manager.last_seen = 999
+        manager._message_received(Mock(payload=json.dumps(data), topic="test"))
+    assert manager.state["currentWeight"] == expected
+    assert manager.state["weightPercent"] == 40
+    assert "content" not in manager.state
