@@ -44,10 +44,13 @@ class DrinkEstimate(TypedDict):
     grams: float
 
 
+type PetlibroConfigEntry = ConfigEntry[PetlibroMqttManager]
+
+
 class PetlibroMqttManager:
     """Maintain fountain state and its application-layer MQTT session."""
 
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+    def __init__(self, hass: HomeAssistant, entry: PetlibroConfigEntry) -> None:
         self.hass = hass
         self.entry = entry
         self.device_id: str = entry.data[CONF_DEVICE_ID]

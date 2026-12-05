@@ -5,12 +5,11 @@ from __future__ import annotations
 import time
 
 from homeassistant.components.button import ButtonEntity
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .coordinator import PetlibroMqttManager
+from .coordinator import PetlibroConfigEntry, PetlibroMqttManager
 from .entity import PetlibroEntity
 
 PARALLEL_UPDATES = 1
@@ -18,7 +17,7 @@ PARALLEL_UPDATES = 1
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: PetlibroConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the refresh button."""

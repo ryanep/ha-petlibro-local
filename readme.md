@@ -134,9 +134,9 @@ The integration follows the [Home Assistant integration quality scale](https://c
 
 | Platinum requirement | Assessment |
 | --- | --- |
-| Asynchronous dependencies | Uses Home Assistant's asynchronous MQTT integration directly, with no additional package dependencies. |
+| Asynchronous dependencies | Not applicable to external dependencies; uses Home Assistant's asynchronous MQTT integration directly, with no additional package dependencies. |
 | Inject a web session | Not applicable; the integration does not use an HTTP client. |
-| Strict typing | Enabled in `pyproject.toml` and checked in CI. |
+| Strict typing | Typed config entries and strict mypy checks in `pyproject.toml` and CI. |
 
 Before publishing the first release:
 

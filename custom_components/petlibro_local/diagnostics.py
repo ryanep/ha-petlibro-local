@@ -2,14 +2,13 @@
 
 from typing import Any
 
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .coordinator import PetlibroMqttManager
+from .coordinator import PetlibroConfigEntry, PetlibroMqttManager
 
 
 async def async_get_config_entry_diagnostics(
-    hass: HomeAssistant, entry: ConfigEntry
+    hass: HomeAssistant, entry: PetlibroConfigEntry
 ) -> dict[str, Any]:
     """Expose status without device IDs, raw telemetry or private history."""
     manager = getattr(entry, "runtime_data", None)

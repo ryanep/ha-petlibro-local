@@ -10,12 +10,11 @@ from homeassistant.components.number import (
     NumberDeviceClass,
     NumberMode,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .coordinator import PetlibroMqttManager
+from .coordinator import PetlibroConfigEntry, PetlibroMqttManager
 from .const import CONF_CLEANING_INTERVAL, CONF_FILTER_LIFESPAN
 from .entity import PetlibroEntity
 
@@ -71,7 +70,7 @@ NUMBERS = (
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: PetlibroConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up fountain number entities."""
