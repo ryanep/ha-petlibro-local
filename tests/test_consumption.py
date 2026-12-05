@@ -33,3 +33,13 @@ def test_drinking_history(manager: PetlibroMqttManager) -> None:
     restored._restore_consumption(stored)
     assert restored.drinking_history == manager.drinking_history
     assert restored.state.get("lastDrink") == 1000
+
+
+def test_water_volume() -> None:
+    from custom_components.petlibro_local.sensor import water_volume
+
+    assert water_volume({"currentWeight": 1250}) == 1250
+    assert water_volume({}) is None
+    assert water_volume({"currentWeight": -1}) is None
+    assert water_volume({"currentWeight": float("nan")}) is None
+    assert water_volume({"currentWeight": True}) is None

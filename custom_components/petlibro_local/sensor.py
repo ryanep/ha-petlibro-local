@@ -16,7 +16,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EntityCategory
+from homeassistant.const import EntityCategory, UnitOfVolume
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -54,6 +54,13 @@ def last_drink(state: dict[str, Any]) -> datetime | None:
         return None
     return datetime.fromtimestamp(timestamp, tz=UTC)
 
+def water_volume(state: dict[str, Any]) -> float | None:
+    """Estimate volume using approximately one gram of water per millilitre."""
+    weight = state.get("currentWeight")
+    if type(weight) not in (float, int) or not math.isfinite(weight) or weight < 0:
+        return None
+    return float(weight)
+
 
 SENSORS = (
     PetlibroSensorDescription(
@@ -64,6 +71,14 @@ SENSORS = (
         device_class=SensorDeviceClass.WEIGHT,
         state_class=SensorStateClass.MEASUREMENT,
         icon="mdi:water",
+    ),
+    PetlibroSensorDescription(
+        key="water_volume",
+        name="Estimated water volume",
+        value_fn=water_volume,
+        native_unit_of_measurement=UnitOfVolume.MILLILITERS,
+        device_class=SensorDeviceClass.VOLUME,
+        state_class=SensorStateClass.MEASUREMENT,
     ),
     PetlibroSensorDescription(
         key="water_percentage",
