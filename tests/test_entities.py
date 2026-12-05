@@ -9,6 +9,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.petlibro_local.coordinator import PetlibroMqttManager
 from homeassistant.core import HomeAssistant
 from homeassistant.const import EntityCategory
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.icon import async_get_icons
@@ -72,6 +73,67 @@ async def test_entity_availability(
     assert hass.states.get("sensor.fountain_water_weight").state == "unavailable"
     assert hass.states.get("number.fountain_cleaning_interval").state == "7"
     assert hass.states.get("binary_sensor.fountain_cleaning_due").state == "unknown"
+    manager.last_seen = time.time()
+    manager.state["currentWeight"] = 150
+    manager._notify()
+    assert hass.states.get("sensor.fountain_water_weight").state == "150"
+    assert hass.states.get("number.fountain_cleaning_interval").state == "7"
+
+
+@pytest.mark.parametrize(
+    ("domain", "service", "entity_id", "data", "method"),
+    [
+        ("button", "press", "button.fountain_refresh_state", {}, "async_poll"),
+        ("switch", "turn_on", "switch.fountain_pump", {}, "async_set_attributes"),
+        (
+            "number",
+            "set_value",
+            "number.fountain_flow_on_duration",
+            {"value": 10},
+            "async_set_attributes",
+        ),
+        (
+            "select",
+            "select_option",
+            "select.fountain_flow_mode",
+            {"option": "Continuous"},
+            "async_set_attributes",
+        ),
+        (
+            "time",
+            "set_value",
+            "time.fountain_light_start",
+            {"time": "10:30:00"},
+            "async_set_light_time",
+        ),
+    ],
+)
+async def test_action_error_is_reported(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    domain: str,
+    service: str,
+    entity_id: str,
+    data: dict,
+    method: str,
+) -> None:
+    """Keep adapter failures visible to the caller of a Home Assistant action."""
+    with patch.object(PetlibroMqttManager, "async_setup", new=AsyncMock()):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    manager = entry.runtime_data
+    manager.last_seen = time.time()
+    manager._notify()
+    with patch.object(
+        manager, method, side_effect=HomeAssistantError("Simulated connection failure")
+    ):
+        with pytest.raises(HomeAssistantError, match="Simulated connection failure"):
+            await hass.services.async_call(
+                domain,
+                service,
+                {"entity_id": entity_id, **data},
+                blocking=True,
+            )
 
 
 async def test_device_metadata(
