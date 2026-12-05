@@ -44,6 +44,19 @@ def test_availability(manager: PetlibroMqttManager) -> None:
         assert not manager.available
 
 
+def test_disconnect_marks_entities_unavailable(manager: PetlibroMqttManager) -> None:
+    """Invalidate stale telemetry immediately when the broker disconnects."""
+    seen = []
+    manager.add_listener(lambda: seen.append(manager.available))
+    with patch("custom_components.petlibro_local.coordinator.time.time", return_value=1000):
+        manager.last_seen = 999
+        assert manager.available
+        manager._connection_changed(False)
+        assert not manager.available
+        manager._connection_changed(True)
+        assert not manager.available
+    assert seen == [False]
+
 def test_timestamps() -> None:
     """Translate valid timestamps and preserve unknown values."""
     assert filter_replacement({}) is None

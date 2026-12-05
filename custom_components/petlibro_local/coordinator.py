@@ -78,6 +78,9 @@ class PetlibroMqttManager:
         if not await mqtt.async_wait_for_mqtt_client(self.hass):
             raise ConfigEntryNotReady("Home Assistant MQTT is not available")
         self.entry.async_on_unload(
+            mqtt.async_subscribe_connection_status(self.hass, self._connection_changed)
+        )
+        self.entry.async_on_unload(
             mqtt.async_on_subscribe_done(
                 self.hass,
                 f"{self.topic_root}/+/post",
@@ -105,6 +108,14 @@ class PetlibroMqttManager:
             raise ConfigEntryNotReady(
                 "Petlibro MQTT subscription is not ready"
             ) from error
+
+    @callback
+    def _connection_changed(self, connected: bool) -> None:
+        """Clear stale availability and weight baselines on broker disconnect."""
+        if not connected:
+            self.last_seen = 0.0
+            self._weight_seen_at = 0.0
+            self._notify()
 
     @callback
     def _subscription_ready(self) -> None:
