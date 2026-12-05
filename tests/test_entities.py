@@ -104,7 +104,14 @@ async def test_entity_availability(
             "set_value",
             "time.fountain_light_start",
             {"time": "10:30:00"},
-            "async_set_light_time",
+            "_async_publish_light_schedule",
+        ),
+        (
+            "switch",
+            "turn_on",
+            "switch.fountain_light_schedule",
+            {},
+            "_async_publish_light_schedule",
         ),
     ],
 )
@@ -124,6 +131,8 @@ async def test_action_error_is_reported(
     manager = entry.runtime_data
     manager.last_seen = time.time()
     manager._notify()
+    previous_options = dict(entry.options)
+    previous_state = hass.states.get(entity_id).state
     with patch.object(
         manager, method, side_effect=HomeAssistantError("Simulated connection failure")
     ):
@@ -134,6 +143,9 @@ async def test_action_error_is_reported(
                 {"entity_id": entity_id, **data},
                 blocking=True,
             )
+    assert entry.options == previous_options
+    if domain != "button":
+        assert hass.states.get(entity_id).state == previous_state
 
 
 async def test_device_metadata(
