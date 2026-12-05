@@ -30,7 +30,6 @@ async def async_setup_entry(
 class PetlibroRefreshButton(PetlibroEntity, ButtonEntity):
     """Request current fountain attributes."""
 
-    _attr_icon = "mdi:refresh"
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
         super().__init__(manager, "refresh")
@@ -43,7 +42,6 @@ class PetlibroRefreshButton(PetlibroEntity, ButtonEntity):
 class PetlibroResetFilterButton(PetlibroEntity, ButtonEntity):
     """Reset the device's filter replacement timer."""
 
-    _attr_icon = "mdi:filter-sync"
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
         super().__init__(manager, "reset_filter")

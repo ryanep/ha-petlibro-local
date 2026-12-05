@@ -1,0 +1,45 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "cleaning_due": {"default": "mdi:calendar-clock"},
+      "filter_due": {"default": "mdi:filter-alert"},
+      "low_water": {"default": "mdi:water-alert"}
+    },
+    "button": {
+      "mark_cleaned": {"default": "mdi:check-circle-outline"},
+      "refresh": {"default": "mdi:refresh"},
+      "reset_filter": {"default": "mdi:filter-sync"}
+    },
+    "number": {
+      "flow_off_interval": {"default": "mdi:timer-pause-outline"},
+      "flow_on_duration": {"default": "mdi:timer-play-outline"},
+      "low_water_threshold": {"default": "mdi:water-alert-outline"}
+    },
+    "select": {
+      "flow_mode": {"default": "mdi:waves"}
+    },
+    "sensor": {
+      "daily_consumption": {"default": "mdi:cup-water"},
+      "drinking_history": {"default": "mdi:history"},
+      "filter_days_remaining": {"default": "mdi:calendar-clock"},
+      "filter_replacement": {"default": "mdi:filter-clock"},
+      "firmware": {"default": "mdi:chip"},
+      "hardware": {"default": "mdi:memory"},
+      "last_drink": {"default": "mdi:water-check"},
+      "last_event": {"default": "mdi:message-badge-outline"},
+      "water_percentage": {"default": "mdi:water-percent"},
+      "water_weight": {"default": "mdi:water"},
+      "yesterday_consumption": {"default": "mdi:cup-water"}
+    },
+    "switch": {
+      "filter_indicator": {"default": "mdi:filter"},
+      "light": {"default": "mdi:lightbulb"},
+      "light_schedule": {"default": "mdi:lightbulb-clock"},
+      "pump": {"default": "mdi:water-pump"}
+    },
+    "time": {
+      "light_end": {"default": "mdi:clock-outline"},
+      "light_start": {"default": "mdi:clock-outline"}
+    }
+  }
+}

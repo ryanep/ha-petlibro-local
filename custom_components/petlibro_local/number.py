@@ -40,7 +40,6 @@ NUMBERS = (
         native_step=1,
         native_unit_of_measurement="min",
         mode=NumberMode.BOX,
-        icon="mdi:timer-play-outline",
     ),
     PetlibroNumberDescription(
         key="flow_off_interval",
@@ -52,7 +51,6 @@ NUMBERS = (
         native_step=1,
         native_unit_of_measurement="min",
         mode=NumberMode.BOX,
-        icon="mdi:timer-pause-outline",
     ),
     PetlibroNumberDescription(
         key="low_water_threshold",
@@ -64,7 +62,6 @@ NUMBERS = (
         native_step=10,
         native_unit_of_measurement="g",
         mode=NumberMode.BOX,
-        icon="mdi:water-alert-outline",
     ),
 )
 

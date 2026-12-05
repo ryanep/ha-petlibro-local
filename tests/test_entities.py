@@ -9,6 +9,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.petlibro_local.coordinator import PetlibroMqttManager
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.icon import async_get_icons
 from homeassistant.helpers.translation import async_get_translations
 
 
@@ -35,6 +36,16 @@ async def test_translated_entities(
             f"component.petlibro_local.entity.{entity.domain}.{entity.translation_key}.name"
         ]
         assert entity.unique_id.startswith("test-fountain_")
+        assert entity.original_icon is None
+
+    icons = await async_get_icons(hass, "entity", {"petlibro_local"})
+    entity_icons = icons["petlibro_local"]
+    assert entity_icons["switch"]["pump"]["default"] == "mdi:water-pump"
+    assert entity_icons["binary_sensor"]["low_water"]["default"] == "mdi:water-alert"
+    assert entity_icons["sensor"]["water_percentage"]["default"] == "mdi:water-percent"
+    for platform, definitions in entity_icons.items():
+        for key in definitions:
+            assert f"component.petlibro_local.entity.{platform}.{key}.name" in translations
 
 
 async def test_entity_availability(

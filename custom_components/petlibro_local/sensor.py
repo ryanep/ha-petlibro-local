@@ -77,7 +77,6 @@ SENSORS = (
         native_unit_of_measurement="g",
         device_class=SensorDeviceClass.WEIGHT,
         state_class=SensorStateClass.MEASUREMENT,
-        icon="mdi:water",
     ),
     PetlibroSensorDescription(
         key="water_volume",
@@ -93,7 +92,6 @@ SENSORS = (
         value_fn=lambda state: state.get("weightPercent"),
         native_unit_of_measurement="%",
         state_class=SensorStateClass.MEASUREMENT,
-        icon="mdi:water-percent",
     ),
     PetlibroSensorDescription(
         key="wifi_signal",
@@ -110,7 +108,6 @@ SENSORS = (
         value_fn=filter_replacement,
         device_class=SensorDeviceClass.TIMESTAMP,
         entity_category=EntityCategory.DIAGNOSTIC,
-        icon="mdi:filter-clock",
     ),
     PetlibroSensorDescription(
         key="filter_days_remaining",
@@ -120,7 +117,6 @@ SENSORS = (
         device_class=SensorDeviceClass.DURATION,
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
-        icon="mdi:calendar-clock",
     ),
     PetlibroSensorDescription(
         key="daily_consumption",
@@ -129,7 +125,6 @@ SENSORS = (
         native_unit_of_measurement="g",
         device_class=SensorDeviceClass.WEIGHT,
         state_class=SensorStateClass.TOTAL_INCREASING,
-        icon="mdi:cup-water",
     ),
     PetlibroSensorDescription(
         key="yesterday_consumption",
@@ -137,35 +132,30 @@ SENSORS = (
         value_fn=lambda state: state.get("yesterdayConsumption"),
         native_unit_of_measurement="g",
         device_class=SensorDeviceClass.WEIGHT,
-        icon="mdi:cup-water",
     ),
     PetlibroSensorDescription(
         key="last_drink",
         translation_key="last_drink",
         value_fn=last_drink,
         device_class=SensorDeviceClass.TIMESTAMP,
-        icon="mdi:water-check",
     ),
     PetlibroSensorDescription(
         key="firmware",
         translation_key="firmware",
         value_fn=lambda state: state.get("softwareVersion"),
         entity_category=EntityCategory.DIAGNOSTIC,
-        icon="mdi:chip",
     ),
     PetlibroSensorDescription(
         key="hardware",
         translation_key="hardware",
         value_fn=lambda state: state.get("hardwareVersion"),
         entity_category=EntityCategory.DIAGNOSTIC,
-        icon="mdi:memory",
     ),
     PetlibroSensorDescription(
         key="last_event",
         translation_key="last_event",
         value_fn=lambda state: state.get("lastCommand"),
         entity_category=EntityCategory.DIAGNOSTIC,
-        icon="mdi:message-badge-outline",
     ),
 )
 

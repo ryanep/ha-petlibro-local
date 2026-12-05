@@ -33,7 +33,6 @@ async def async_setup_entry(
 class PetlibroFlowModeSelect(PetlibroEntity, SelectEntity):
     """Select the fountain's flow mode."""
 
-    _attr_icon = "mdi:waves"
     _attr_options = list(FLOW_MODES)
 
     def __init__(self, manager: PetlibroMqttManager) -> None:

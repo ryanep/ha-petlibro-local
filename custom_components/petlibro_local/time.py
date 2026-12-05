@@ -34,7 +34,6 @@ async def async_setup_entry(
 class PetlibroLightTime(PetlibroEntity, TimeEntity):
     """Configure one end of the local light schedule."""
 
-    _attr_icon = "mdi:clock-outline"
 
     def __init__(
         self, manager: PetlibroMqttManager, option: str

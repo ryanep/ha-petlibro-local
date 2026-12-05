@@ -35,7 +35,6 @@ class PetlibroLowWaterSensor(PetlibroEntity, BinarySensorEntity):
     """Report whether water is below the configured threshold."""
 
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
-    _attr_icon = "mdi:water-alert"
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
         super().__init__(manager, "low_water")
@@ -57,7 +56,6 @@ class PetlibroFilterDueSensor(PetlibroEntity, BinarySensorEntity):
 
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
     _attr_entity_category = EntityCategory.DIAGNOSTIC
-    _attr_icon = "mdi:filter-alert"
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
         super().__init__(manager, "filter_due")
