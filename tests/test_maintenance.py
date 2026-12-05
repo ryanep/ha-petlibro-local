@@ -5,6 +5,8 @@ from unittest.mock import AsyncMock, patch
 from custom_components.petlibro_local.button import PetlibroResetFilterButton
 from custom_components.petlibro_local.coordinator import PetlibroMqttManager
 from custom_components.petlibro_local.number import PetlibroFilterLifespan
+from custom_components.petlibro_local.binary_sensor import PetlibroFilterDueSensor
+from custom_components.petlibro_local.sensor import filter_days_remaining
 
 
 async def test_filter_lifespan(manager: PetlibroMqttManager) -> None:
@@ -36,12 +38,34 @@ async def test_cleaning_reminder(manager: PetlibroMqttManager) -> None:
     assert due.available
     assert interval.native_value == 7
     await interval.async_set_native_value(3)
-    with patch("custom_components.petlibro_local.coordinator.time.time", return_value=1000):
+    with patch(
+        "custom_components.petlibro_local.coordinator.time.time", return_value=1000
+    ):
         await PetlibroMarkCleanedButton(manager).async_press()
         assert due.is_on is False
         from custom_components.petlibro_local.sensor import PetlibroLastCleanedSensor
+
         assert PetlibroLastCleanedSensor(manager).native_value.timestamp() == 1000
-    with patch("custom_components.petlibro_local.coordinator.time.time", return_value=1000 + 3 * 86400):
+    with patch(
+        "custom_components.petlibro_local.coordinator.time.time",
+        return_value=1000 + 3 * 86400,
+    ):
         assert due.is_on is True
         await PetlibroMarkCleanedButton(manager).async_press()
         assert due.is_on is False
+
+
+def test_filter_countdown(manager: PetlibroMqttManager) -> None:
+    """Show unknown until a replacement date is reported and never negative days."""
+    sensor = PetlibroFilterDueSensor(manager)
+    with patch("time.time", return_value=1000):
+        assert sensor.is_on is None
+        assert filter_days_remaining(manager.state) is None
+        manager.state["filterNextReplacementTimestamp"] = (1000 + 4 * 86400) * 1000
+        assert sensor.is_on is False
+        assert filter_days_remaining(manager.state) == 4
+        manager.state["filterNextReplacementTimestamp"] = (1000 + 3 * 86400) * 1000
+        assert sensor.is_on is True
+        manager.state["filterNextReplacementTimestamp"] = 999000
+        assert sensor.is_on is True
+        assert filter_days_remaining(manager.state) == 0

@@ -1,9 +1,12 @@
 """Test creation and localization of native Home Assistant entities."""
 
 from unittest.mock import AsyncMock, patch
+import time
 
+import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.petlibro_local.coordinator import PetlibroMqttManager
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.translation import async_get_translations
@@ -19,7 +22,9 @@ async def test_translated_entities(
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
-    registry_entries = er.async_entries_for_config_entry(entity_registry, entry.entry_id)
+    registry_entries = er.async_entries_for_config_entry(
+        entity_registry, entry.entry_id
+    )
     assert len(registry_entries) == 32
     translations = await async_get_translations(
         hass, "en", "entity", {"petlibro_local"}
@@ -30,3 +35,105 @@ async def test_translated_entities(
             f"component.petlibro_local.entity.{entity.domain}.{entity.translation_key}.name"
         ]
         assert entity.unique_id.startswith("test-fountain_")
+
+
+async def test_entity_availability(
+    hass: HomeAssistant, entry: MockConfigEntry, entity_registry: er.EntityRegistry
+) -> None:
+    """Live entities follow availability while local reminders remain usable."""
+    with patch.object(PetlibroMqttManager, "async_setup", new=AsyncMock()):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    manager = entry.runtime_data
+    manager.last_seen = time.time()
+    manager.state["currentWeight"] = 120
+    manager._notify()
+    assert hass.states.get("sensor.fountain_water_weight").state == "120"
+    volume = hass.states.get("sensor.fountain_estimated_water_volume")
+    assert volume is not None
+    assert volume.attributes["device_class"] == "volume_storage"
+    assert volume.attributes["state_class"] == "measurement"
+    manager._connection_changed(False)
+    assert hass.states.get("sensor.fountain_water_weight").state == "unavailable"
+    assert hass.states.get("number.fountain_cleaning_interval").state == "7"
+    assert hass.states.get("binary_sensor.fountain_cleaning_due").state == "unknown"
+
+
+async def test_refresh_button(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    """A refresh action uses the existing adapter and records a button press."""
+    with patch.object(PetlibroMqttManager, "async_setup", new=AsyncMock()):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    manager = entry.runtime_data
+    manager.last_seen = time.time()
+    manager._notify()
+    with patch.object(manager, "async_poll", new=AsyncMock()) as refresh:
+        await hass.services.async_call(
+            "button",
+            "press",
+            {"entity_id": "button.fountain_refresh_state"},
+            blocking=True,
+        )
+    refresh.assert_awaited_once_with()
+
+
+@pytest.mark.parametrize(
+    ("platform", "key", "service", "data", "state"),
+    [
+        ("switch", "pump", "turn_on", {}, "on"),
+        ("switch", "pump", "turn_off", {}, "off"),
+        ("switch", "light", "turn_on", {}, "on"),
+        ("switch", "light", "turn_off", {}, "off"),
+        ("switch", "filter_indicator", "turn_on", {}, "on"),
+        ("switch", "filter_indicator", "turn_off", {}, "off"),
+        ("switch", "light_schedule", "turn_on", {}, "on"),
+        ("switch", "light_schedule", "turn_off", {}, "off"),
+        ("number", "flow_on_duration", "set_value", {"value": 10}, "10.0"),
+        (
+            "select",
+            "flow_mode",
+            "select_option",
+            {"option": "Continuous"},
+            "Continuous",
+        ),
+        ("time", "light_start", "set_value", {"time": "10:30:00"}, "10:30:00"),
+        ("time", "light_end", "set_value", {"time": "18:45:00"}, "18:45:00"),
+    ],
+)
+async def test_entity_services(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    platform: str,
+    key: str,
+    service: str,
+    data: dict,
+    state: str,
+) -> None:
+    """Exercise the Home Assistant entity APIs with a simulated device adapter."""
+    with patch.object(PetlibroMqttManager, "async_setup", new=AsyncMock()):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    manager = entry.runtime_data
+    manager.last_seen = time.time()
+    manager._notify()
+
+    async def apply_attributes(values):
+        manager.state.update(values)
+        manager._notify()
+
+    entity_id = entity_registry.async_get_entity_id(
+        platform, "petlibro_local", f"test-fountain_{key}"
+    )
+    assert entity_id is not None
+    with (
+        patch.object(manager, "async_set_attributes", side_effect=apply_attributes),
+        patch.object(manager, "_async_publish_light_schedule", new=AsyncMock()),
+    ):
+        await hass.services.async_call(
+            platform, service, {"entity_id": entity_id, **data}, blocking=True
+        )
+        await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == state
+    if platform == "time":
+        assert entry.options[key] == state[:5]

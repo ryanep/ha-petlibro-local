@@ -38,7 +38,9 @@ def test_water_state(manager: PetlibroMqttManager) -> None:
 def test_availability(manager: PetlibroMqttManager) -> None:
     """A fountain with stale readings is unavailable."""
     assert not manager.available
-    with patch("custom_components.petlibro_local.coordinator.time.time", return_value=1000):
+    with patch(
+        "custom_components.petlibro_local.coordinator.time.time", return_value=1000
+    ):
         manager.last_seen = 900
         assert manager.available
         manager.last_seen = 820
@@ -49,7 +51,9 @@ def test_disconnect_marks_entities_unavailable(manager: PetlibroMqttManager) -> 
     """Invalidate stale telemetry immediately when the broker disconnects."""
     seen = []
     manager.add_listener(lambda: seen.append(manager.available))
-    with patch("custom_components.petlibro_local.coordinator.time.time", return_value=1000):
+    with patch(
+        "custom_components.petlibro_local.coordinator.time.time", return_value=1000
+    ):
         manager.last_seen = 999
         assert manager.available
         manager._connection_changed(False)
@@ -95,5 +99,8 @@ def test_timestamps() -> None:
     assert filter_replacement({}) is None
     assert last_drink({}) is None
     expected = datetime(2025, 1, 1, tzinfo=UTC)
-    assert filter_replacement({"filterNextReplacementTimestamp": 1735689600000}) == expected
+    assert (
+        filter_replacement({"filterNextReplacementTimestamp": 1735689600000})
+        == expected
+    )
     assert last_drink({"lastDrink": 1735689600}) == expected

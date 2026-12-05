@@ -82,7 +82,7 @@ SENSORS = (
         translation_key="water_volume",
         value_fn=water_volume,
         native_unit_of_measurement=UnitOfVolume.MILLILITERS,
-        device_class=SensorDeviceClass.VOLUME,
+        device_class=SensorDeviceClass.VOLUME_STORAGE,
         state_class=SensorStateClass.MEASUREMENT,
     ),
     PetlibroSensorDescription(
