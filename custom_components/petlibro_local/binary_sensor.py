@@ -25,7 +25,7 @@ async def async_setup_entry(
     """Set up fountain problem sensors."""
     manager: PetlibroMqttManager = entry.runtime_data
     async_add_entities(
-        [PetlibroLowWaterSensor(manager), PetlibroFilterDueSensor(manager)]
+        [PetlibroLowWaterSensor(manager), PetlibroFilterDueSensor(manager), PetlibroCleaningDueSensor(manager)]
     )
 
 
@@ -69,3 +69,21 @@ class PetlibroFilterDueSensor(PetlibroEntity, BinarySensorEntity):
         if not isinstance(replacement, int | float) or replacement <= 0:
             return None
         return replacement <= (time.time() + 3 * 86400) * 1000
+
+
+class PetlibroCleaningDueSensor(PetlibroEntity, BinarySensorEntity):
+    """Report when the manual cleaning interval has elapsed."""
+
+    _attr_name = "Cleaning due"
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    def __init__(self, manager: PetlibroMqttManager) -> None:
+        super().__init__(manager, "cleaning_due")
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def is_on(self) -> bool | None:
+        return self.manager.cleaning_due

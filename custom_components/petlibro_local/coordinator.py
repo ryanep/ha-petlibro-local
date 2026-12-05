@@ -20,8 +20,9 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
-    CONF_DEVICE_ID, CONF_FILTER_LIFESPAN, CONF_LIGHT_END, CONF_LIGHT_START,
-    DEFAULT_FILTER_LIFESPAN, DOMAIN, MODEL,
+    CONF_CLEANING_INTERVAL, CONF_DEVICE_ID, CONF_FILTER_LIFESPAN,
+    CONF_LAST_CLEANED, CONF_LIGHT_END, CONF_LIGHT_START,
+    DEFAULT_CLEANING_INTERVAL, DEFAULT_FILTER_LIFESPAN, DOMAIN, MODEL,
 )
 
 
@@ -69,6 +70,28 @@ class PetlibroMqttManager:
     def filter_lifespan(self) -> int:
         """Return the locally configured filter replacement interval in days."""
         return int(self.entry.options.get(CONF_FILTER_LIFESPAN, DEFAULT_FILTER_LIFESPAN))
+
+    @property
+    def cleaning_interval(self) -> int:
+        """Return the locally configured cleaning interval in days."""
+        return int(self.entry.options.get(CONF_CLEANING_INTERVAL, DEFAULT_CLEANING_INTERVAL))
+
+    @property
+    def last_cleaned(self) -> float | None:
+        """Return the recorded cleaning time, if one has been recorded."""
+        value = self.entry.options.get(CONF_LAST_CLEANED)
+        return float(value) if isinstance(value, int | float) else None
+
+    @property
+    def cleaning_due(self) -> bool | None:
+        """Return whether the local cleaning reminder is due."""
+        last = self.last_cleaned
+        return None if last is None else time.time() >= last + self.cleaning_interval * 86400
+
+    @callback
+    def mark_cleaned(self) -> None:
+        """Record manual cleaning without sending a device command."""
+        self.set_local_option(CONF_LAST_CLEANED, time.time())
 
     @callback
     def set_local_option(self, key: str, value: int | float) -> None:

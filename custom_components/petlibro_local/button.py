@@ -21,7 +21,7 @@ async def async_setup_entry(
     """Set up the refresh button."""
     manager: PetlibroMqttManager = entry.runtime_data
     async_add_entities(
-        [PetlibroRefreshButton(manager), PetlibroResetFilterButton(manager)]
+        [PetlibroRefreshButton(manager), PetlibroResetFilterButton(manager), PetlibroMarkCleanedButton(manager)]
     )
 
 
@@ -54,3 +54,19 @@ class PetlibroResetFilterButton(PetlibroEntity, ButtonEntity):
         await self.manager.async_set_attributes(
             {"filterNextReplacementTimestamp": replacement}
         )
+
+
+class PetlibroMarkCleanedButton(PetlibroEntity, ButtonEntity):
+    """Record that the fountain was cleaned manually."""
+
+    _attr_name = "Mark as cleaned"
+
+    def __init__(self, manager: PetlibroMqttManager) -> None:
+        super().__init__(manager, "mark_cleaned")
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    async def async_press(self) -> None:
+        self.manager.mark_cleaned()

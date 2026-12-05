@@ -22,3 +22,24 @@ async def test_filter_lifespan(manager: PetlibroMqttManager) -> None:
     update.assert_awaited_once_with(
         {"filterNextReplacementTimestamp": (1000 + 45 * 86400) * 1000}
     )
+
+
+async def test_cleaning_reminder(manager: PetlibroMqttManager) -> None:
+    """Track cleaning locally without making a device request."""
+    from custom_components.petlibro_local.binary_sensor import PetlibroCleaningDueSensor
+    from custom_components.petlibro_local.button import PetlibroMarkCleanedButton
+    from custom_components.petlibro_local.number import PetlibroCleaningInterval
+
+    due = PetlibroCleaningDueSensor(manager)
+    interval = PetlibroCleaningInterval(manager)
+    assert due.is_on is None
+    assert due.available
+    assert interval.native_value == 7
+    await interval.async_set_native_value(3)
+    with patch("custom_components.petlibro_local.coordinator.time.time", return_value=1000):
+        await PetlibroMarkCleanedButton(manager).async_press()
+        assert due.is_on is False
+    with patch("custom_components.petlibro_local.coordinator.time.time", return_value=1000 + 3 * 86400):
+        assert due.is_on is True
+        await PetlibroMarkCleanedButton(manager).async_press()
+        assert due.is_on is False

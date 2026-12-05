@@ -15,7 +15,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import PetlibroMqttManager
-from .const import CONF_FILTER_LIFESPAN
+from .const import CONF_CLEANING_INTERVAL, CONF_FILTER_LIFESPAN
 from .entity import PetlibroEntity
 
 
@@ -72,14 +72,12 @@ async def async_setup_entry(
     manager: PetlibroMqttManager = entry.runtime_data
     async_add_entities(
         [PetlibroNumber(manager, description) for description in NUMBERS]
-        + [PetlibroFilterLifespan(manager)]
+        + [PetlibroFilterLifespan(manager), PetlibroCleaningInterval(manager)]
     )
 
 
-class PetlibroFilterLifespan(PetlibroEntity, NumberEntity):
-    """Configure the duration used for the next filter reset."""
-
-    _attr_name = "Filter lifespan"
+class PetlibroMaintenanceInterval(PetlibroEntity, NumberEntity):
+    """Configure a local maintenance interval."""
     _attr_native_min_value = 1
     _attr_native_max_value = 365
     _attr_native_step = 1
@@ -87,12 +85,18 @@ class PetlibroFilterLifespan(PetlibroEntity, NumberEntity):
     _attr_mode = NumberMode.BOX
     _attr_entity_category = EntityCategory.CONFIG
 
-    def __init__(self, manager: PetlibroMqttManager) -> None:
-        super().__init__(manager, CONF_FILTER_LIFESPAN)
-
     @property
     def available(self) -> bool:
         return True
+
+
+class PetlibroFilterLifespan(PetlibroMaintenanceInterval):
+    """Configure the duration used for the next filter reset."""
+
+    _attr_name = "Filter lifespan"
+
+    def __init__(self, manager: PetlibroMqttManager) -> None:
+        super().__init__(manager, CONF_FILTER_LIFESPAN)
 
     @property
     def native_value(self) -> int:
@@ -100,6 +104,22 @@ class PetlibroFilterLifespan(PetlibroEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         self.manager.set_local_option(CONF_FILTER_LIFESPAN, int(value))
+
+
+class PetlibroCleaningInterval(PetlibroMaintenanceInterval):
+    """Configure the number of days between manual cleanings."""
+
+    _attr_name = "Cleaning interval"
+
+    def __init__(self, manager: PetlibroMqttManager) -> None:
+        super().__init__(manager, CONF_CLEANING_INTERVAL)
+
+    @property
+    def native_value(self) -> int:
+        return self.manager.cleaning_interval
+
+    async def async_set_native_value(self, value: float) -> None:
+        self.manager.set_local_option(CONF_CLEANING_INTERVAL, int(value))
 
 
 class PetlibroNumber(PetlibroEntity, NumberEntity):

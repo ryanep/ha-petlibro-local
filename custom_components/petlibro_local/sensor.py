@@ -147,7 +147,29 @@ async def async_setup_entry(
 ) -> None:
     """Set up fountain sensors."""
     manager: PetlibroMqttManager = entry.runtime_data
-    async_add_entities(PetlibroSensor(manager, description) for description in SENSORS)
+    async_add_entities(
+        [PetlibroSensor(manager, description) for description in SENSORS]
+        + [PetlibroLastCleanedSensor(manager)]
+    )
+
+
+class PetlibroLastCleanedSensor(PetlibroEntity, SensorEntity):
+    """Expose the most recent recorded manual cleaning."""
+
+    _attr_name = "Last cleaned"
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    def __init__(self, manager: PetlibroMqttManager) -> None:
+        super().__init__(manager, "last_cleaned")
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> datetime | None:
+        timestamp = self.manager.last_cleaned
+        return None if timestamp is None else datetime.fromtimestamp(timestamp, tz=UTC)
 
 
 class PetlibroSensor(PetlibroEntity, SensorEntity):
