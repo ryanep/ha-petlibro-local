@@ -1,6 +1,6 @@
 # Contributing
 
-Petlibro Local is currently a development preview for the wired Dockstream 2 Smart Fountain (PLWF106). Contributions, bug reports and results from physical-device testing are welcome.
+Petlibro Local is an early-stage integration for the wired Dockstream 2 Smart Fountain (PLWF106). Contributions, bug reports and results from physical-device testing are welcome.
 
 ## Reporting bugs
 

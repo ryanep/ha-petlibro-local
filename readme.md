@@ -6,7 +6,7 @@ A native Home Assistant integration for the wired Petlibro Dockstream 2 Smart Fo
 
 An independent community integration, not affiliated with Petlibro.
 
-> **Development preview:** There is no published release yet. Automated tests cover Home Assistant 2026.11.0 and 2026.12.0, but physical-device validation is still outstanding. Expect changes before the first release.
+> **Early release:** The original integration has been tested on a physical PLWF106. Subsequent improvements are covered by automated tests on Home Assistant 2026.11.0 and 2026.12.0; full hardware regression testing is ongoing.
 
 ## Supported devices
 
@@ -28,9 +28,11 @@ Other Dockstream fountains, cordless and RFID models, and Petlibro feeders are n
 
 The integration is intended for a fountain already connected to an authorized local MQTT setup. Configure Home Assistant's [MQTT integration](https://www.home-assistant.io/integrations/mqtt/) with authentication and appropriate client permissions before adding Petlibro Local.
 
-For development, use Home Assistant 2026.11.0 or newer:
+Home Assistant 2026.11.0 or newer is required.
 
-1. Copy the `custom_components/petlibro_local` directory into the `custom_components` directory of your Home Assistant configuration.
+### Manual installation
+
+1. Download the source archive from the [latest release](https://github.com/ryanep/ha-petlibro-local/releases/latest) and copy its `custom_components/petlibro_local` directory into the `custom_components` directory of your Home Assistant configuration.
 2. Restart Home Assistant.
 3. Open **Settings → Devices & services → Add integration → Petlibro Local**.
 4. Enter the fountain name and its existing MQTT identifier.
@@ -98,7 +100,7 @@ Measurements update as new MQTT telemetry arrives; the reporting frequency is de
 - An existing authorized local MQTT connection is required. The integration does not configure the fountain's network connection.
 - Consumption values are estimates rather than direct measurements of a pet's drinking.
 - No historical consumption is available from before the integration started recording.
-- Automated tests use simulated data; current hardware and firmware behavior still needs physical-device validation.
+- Automated tests use simulated data; full hardware regression testing of recent changes is ongoing.
 
 ## Troubleshooting and removal
 
@@ -117,7 +119,7 @@ Remove an individual fountain entry from **Settings → Devices & services**. To
 
 ## Development
 
-This repository is a development snapshot. Home Assistant version compatibility, device and firmware support, and release validation are still being established.
+This integration is under active development. Home Assistant version compatibility, device and firmware support, and hardware regression testing continue to be evaluated.
 
 The automated suite runs against Home Assistant 2026.11.0 and the latest stable release, using synthetic data and no physical device. To run the checks locally with Python 3.14:
 
@@ -132,7 +134,7 @@ python -m coverage report
 
 See [contributing.md](contributing.md) for contribution and bug-reporting guidance, and [security.md](security.md) for reporting security or privacy concerns.
 
-### Quality and release readiness
+### Quality and ongoing validation
 
 The integration follows the [Home Assistant integration quality scale](https://contributors.home-assistant.io/core/quality-scale/) as development guidance. Custom integrations cannot receive an official tier rating.
 
@@ -142,7 +144,7 @@ The integration follows the [Home Assistant integration quality scale](https://c
 | Inject a web session | Not applicable; the integration does not use an HTTP client. |
 | Strict typing | Typed config entries and strict mypy checks in `pyproject.toml` and CI. |
 
-Before publishing the first release:
+Outstanding quality improvements and validation:
 
 - [ ] Reach more than 95% test coverage in every integration module. The coordinator remains below this threshold.
 - [ ] Verify normal installation, reconnect and reload behavior on a physical PLWF106 with an authorized local MQTT connection.
@@ -151,7 +153,6 @@ Before publishing the first release:
 - [ ] Resolve the outstanding quality-scale discovery assessment.
 - [ ] Confirm the minimum Home Assistant version, supported firmware and known limitations against the physical-device results.
 - [ ] Run the CI matrix and HACS validation when the repository is eligible.
-- [ ] Review release notes and choose a release version before creating a tag or release.
 
 ## Attribution
 

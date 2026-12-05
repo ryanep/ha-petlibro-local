@@ -1,6 +1,6 @@
 # Security policy
 
-Petlibro Local is an independent development preview and does not have a published release or a supported release-maintenance schedule yet.
+Petlibro Local is an independent community integration in early development. Security fixes are intended for the latest release; there is no guaranteed release-maintenance schedule.
 
 ## Reporting a vulnerability
 
