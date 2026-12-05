@@ -1,0 +1,17 @@
+{
+  "domain": "petlibro_local",
+  "name": "Petlibro Local",
+  "codeowners": [
+    "@ryanep"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "mqtt"
+  ],
+  "documentation": "https://github.com/ryanep/ha-petlibro-local#readme",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "requirements": [],
+  "version": "0.2.0",
+  "issue_tracker": "https://github.com/ryanep/ha-petlibro-local/issues"
+}

@@ -1,0 +1,52 @@
+"""Config flow for Petlibro Local."""
+
+from __future__ import annotations
+
+import voluptuous as vol
+
+from homeassistant import config_entries
+from homeassistant.const import CONF_NAME
+from homeassistant.data_entry_flow import FlowResult
+
+from .const import CONF_DEVICE_ID, DOMAIN
+
+
+class PetlibroLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+    """Configure a PLWF106 by its MQTT topic identifier."""
+
+    VERSION = 1
+
+    async def async_step_user(
+        self, user_input: dict[str, str] | None = None
+    ) -> FlowResult:
+        """Handle manual configuration."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            device_id = user_input[CONF_DEVICE_ID].strip()
+            invalid_character = any(ord(character) < 32 for character in device_id)
+            if (
+                not device_id
+                or invalid_character
+                or "/" in device_id
+                or "+" in device_id
+                or "#" in device_id
+            ):
+                errors[CONF_DEVICE_ID] = "invalid_device_id"
+            else:
+                await self.async_set_unique_id(device_id)
+                self._abort_if_unique_id_configured()
+                return self.async_create_entry(
+                    title=user_input[CONF_NAME].strip() or "Petlibro Fountain",
+                    data={
+                        CONF_NAME: user_input[CONF_NAME].strip() or "Petlibro Fountain",
+                        CONF_DEVICE_ID: device_id,
+                    },
+                )
+
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_NAME, default="Petlibro Fountain"): str,
+                vol.Required(CONF_DEVICE_ID): str,
+            }
+        )
+        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)

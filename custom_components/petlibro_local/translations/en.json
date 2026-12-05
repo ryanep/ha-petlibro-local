@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a local Petlibro fountain",
+        "description": "The fountain must already connect to Home Assistant's MQTT broker.",
+        "data": {
+          "name": "Name",
+          "device_id": "MQTT topic identifier"
+        },
+        "data_description": {
+          "device_id": "The identifier between PLWF106 and device in its MQTT topics. This may be a MAC address."
+        }
+      }
+    },
+    "error": {
+      "invalid_device_id": "Enter an identifier without MQTT wildcard or slash characters"
+    },
+    "abort": {
+      "already_configured": "This fountain is already configured"
+    }
+  }
+}
