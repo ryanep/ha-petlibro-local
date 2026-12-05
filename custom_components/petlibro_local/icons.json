@@ -2,13 +2,13 @@
   "entity": {
     "binary_sensor": {
       "cleaning_due": {"default": "mdi:calendar-clock"},
-      "filter_due": {"default": "mdi:filter-alert"},
+      "filter_due": {"default": "mdi:alert-circle-outline"},
       "low_water": {"default": "mdi:water-alert"}
     },
     "button": {
       "mark_cleaned": {"default": "mdi:check-circle-outline"},
       "refresh": {"default": "mdi:refresh"},
-      "reset_filter": {"default": "mdi:filter-sync"}
+      "reset_filter": {"default": "mdi:filter-check"}
     },
     "number": {
       "flow_off_interval": {"default": "mdi:timer-pause-outline"},
@@ -22,7 +22,7 @@
       "daily_consumption": {"default": "mdi:cup-water"},
       "drinking_history": {"default": "mdi:history"},
       "filter_days_remaining": {"default": "mdi:calendar-clock"},
-      "filter_replacement": {"default": "mdi:filter-clock"},
+      "filter_replacement": {"default": "mdi:calendar-clock"},
       "firmware": {"default": "mdi:chip"},
       "hardware": {"default": "mdi:memory"},
       "last_drink": {"default": "mdi:water-check"},
@@ -34,7 +34,7 @@
     "switch": {
       "filter_indicator": {"default": "mdi:filter"},
       "light": {"default": "mdi:lightbulb"},
-      "light_schedule": {"default": "mdi:lightbulb-clock"},
+      "light_schedule": {"default": "mdi:lightbulb-auto"},
       "pump": {"default": "mdi:water-pump"}
     },
     "time": {
