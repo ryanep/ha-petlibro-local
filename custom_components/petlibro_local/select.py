@@ -10,6 +10,8 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .coordinator import PetlibroMqttManager
 from .entity import PetlibroEntity
 
+PARALLEL_UPDATES = 1
+
 
 FLOW_MODES = {
     "Continuous": 0,

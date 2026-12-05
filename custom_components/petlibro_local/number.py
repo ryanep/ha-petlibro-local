@@ -19,6 +19,8 @@ from .coordinator import PetlibroMqttManager
 from .const import CONF_CLEANING_INTERVAL, CONF_FILTER_LIFESPAN
 from .entity import PetlibroEntity
 
+PARALLEL_UPDATES = 1
+
 
 @dataclass(frozen=True, kw_only=True)
 class PetlibroNumberDescription(NumberEntityDescription):

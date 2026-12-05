@@ -13,6 +13,8 @@ from .const import CONF_LIGHT_END, CONF_LIGHT_START
 from .coordinator import PetlibroMqttManager
 from .entity import PetlibroEntity
 
+PARALLEL_UPDATES = 1
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
