@@ -19,7 +19,10 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_DEVICE_ID, CONF_LIGHT_END, CONF_LIGHT_START, DOMAIN, MODEL
+from .const import (
+    CONF_DEVICE_ID, CONF_FILTER_LIFESPAN, CONF_LIGHT_END, CONF_LIGHT_START,
+    DEFAULT_FILTER_LIFESPAN, DOMAIN, MODEL,
+)
 
 
 SENSITIVE_FIELDS = {"audioUrl", "memberId", "wifiPassword", "wifiSsid"}
@@ -61,6 +64,19 @@ class PetlibroMqttManager:
     def available(self) -> bool:
         """Return whether telemetry was received recently."""
         return self.last_seen > 0 and time.time() - self.last_seen < 180
+
+    @property
+    def filter_lifespan(self) -> int:
+        """Return the locally configured filter replacement interval in days."""
+        return int(self.entry.options.get(CONF_FILTER_LIFESPAN, DEFAULT_FILTER_LIFESPAN))
+
+    @callback
+    def set_local_option(self, key: str, value: int | float) -> None:
+        """Persist a local preference and notify entities."""
+        self.hass.config_entries.async_update_entry(
+            self.entry, options={**self.entry.options, key: value}
+        )
+        self._notify()
 
     async def async_setup(self) -> None:
         """Subscribe and request initial state."""

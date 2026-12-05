@@ -42,15 +42,15 @@ class PetlibroRefreshButton(PetlibroEntity, ButtonEntity):
 class PetlibroResetFilterButton(PetlibroEntity, ButtonEntity):
     """Reset the device's filter replacement timer."""
 
-    _attr_name = "Reset filter life (30 days)"
+    _attr_name = "Reset filter life"
     _attr_icon = "mdi:filter-sync"
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
         super().__init__(manager, "reset_filter")
 
     async def async_press(self) -> None:
-        """Set the next filter replacement date to 30 days from now."""
-        replacement = int((time.time() + 30 * 86400) * 1000)
+        """Set the next filter replacement date using the configured interval."""
+        replacement = int((time.time() + self.manager.filter_lifespan * 86400) * 1000)
         await self.manager.async_set_attributes(
             {"filterNextReplacementTimestamp": replacement}
         )

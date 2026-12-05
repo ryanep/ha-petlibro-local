@@ -10,10 +10,12 @@ from homeassistant.components.number import (
     NumberMode,
 )
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import PetlibroMqttManager
+from .const import CONF_FILTER_LIFESPAN
 from .entity import PetlibroEntity
 
 
@@ -68,7 +70,36 @@ async def async_setup_entry(
 ) -> None:
     """Set up fountain number entities."""
     manager: PetlibroMqttManager = entry.runtime_data
-    async_add_entities(PetlibroNumber(manager, description) for description in NUMBERS)
+    async_add_entities(
+        [PetlibroNumber(manager, description) for description in NUMBERS]
+        + [PetlibroFilterLifespan(manager)]
+    )
+
+
+class PetlibroFilterLifespan(PetlibroEntity, NumberEntity):
+    """Configure the duration used for the next filter reset."""
+
+    _attr_name = "Filter lifespan"
+    _attr_native_min_value = 1
+    _attr_native_max_value = 365
+    _attr_native_step = 1
+    _attr_native_unit_of_measurement = UnitOfTime.DAYS
+    _attr_mode = NumberMode.BOX
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, manager: PetlibroMqttManager) -> None:
+        super().__init__(manager, CONF_FILTER_LIFESPAN)
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> int:
+        return self.manager.filter_lifespan
+
+    async def async_set_native_value(self, value: float) -> None:
+        self.manager.set_local_option(CONF_FILTER_LIFESPAN, int(value))
 
 
 class PetlibroNumber(PetlibroEntity, NumberEntity):
