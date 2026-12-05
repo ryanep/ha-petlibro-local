@@ -26,7 +26,12 @@ Other Dockstream fountains, cordless and RFID models, and Petlibro feeders are n
 
 The integration is intended for a fountain already connected to an authorized local MQTT setup. Configure Home Assistant's [MQTT integration](https://www.home-assistant.io/integrations/mqtt/) with authentication and appropriate client permissions before adding Petlibro Local.
 
-For development, copy the `custom_components/petlibro_local` directory into your Home Assistant configuration directory, restart Home Assistant, and open **Settings → Devices & services → Add integration → Petlibro Local**.
+For development, use Home Assistant 2026.11.0 or newer:
+
+1. Copy the `custom_components/petlibro_local` directory into the `custom_components` directory of your Home Assistant configuration.
+2. Restart Home Assistant.
+3. Open **Settings → Devices & services → Add integration → Petlibro Local**.
+4. Enter the fountain name and its existing MQTT identifier.
 
 | Setting | Description |
 | --- | --- |
@@ -35,6 +40,21 @@ For development, copy the `custom_components/petlibro_local` directory into your
 
 Initial configuration checks the broker connection and waits up to 60 seconds for a live water reading. If no reading arrives, check that the fountain is connected and reporting and that the identifier is correct, then retry. Previously configured fountains can load when the broker is connected even if the device is temporarily offline; their live entities remain unavailable until telemetry returns.
 
+To change the fountain name, select **Reconfigure** from its integration entry menu. This retains the existing entity IDs and settings. Each entry represents one fountain; add a separate entry for another fountain. Broker settings and credentials are managed by Home Assistant's MQTT integration.
+
+## Entities
+
+| Area | Entities and controls |
+| --- | --- |
+| Reservoir | Water percentage, water weight, estimated water volume, low water, low-water threshold |
+| Drinking | Water consumed today, water consumed yesterday, last drink, drinking history (disabled by default) |
+| Maintenance | Filter replacement date, days remaining, filter due, filter lifespan, reset filter life, cleaning interval, cleaning due, mark as cleaned, last cleaned |
+| Flow | Pump, flow mode, flow on duration, flow off interval |
+| Lighting | Light, filter indicator, light schedule, light start and end |
+| Diagnostics | Refresh state, firmware, hardware, last event, Wi-Fi signal (disabled by default) |
+
+The device page groups configuration controls and diagnostic entities separately from everyday measurements and controls. Firmware and hardware versions appear in the device information when reported by the fountain.
+
 ## Maintenance
 
 - **Filter lifespan:** defaults to 30 days. Changing it determines the interval used the next time you reset filter life.
@@ -42,19 +62,56 @@ Initial configuration checks the broker connection and waits up to 60 seconds fo
 
 Use Home Assistant notifications or automations to remind you when a maintenance sensor becomes active.
 
+## Automation example
+
+Notify yourself when the fountain is due for cleaning. Replace the entity ID with your own if it differs. This example creates a persistent Home Assistant notification.
+
+```yaml
+alias: Fountain cleaning reminder
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.fountain_cleaning_due
+    to: "on"
+actions:
+  - action: persistent_notification.create
+    data:
+      title: Fountain maintenance
+      message: Clean the fountain and press Mark as cleaned afterwards.
+mode: single
+```
+
+You can use the same pattern with the **Low water** or **Filter due** binary sensor. Consumption sensors can also be added to a dashboard to compare estimated drinking totals over time.
+
 ## Consumption and availability
 
 Drinking events are estimates inferred from weight changes. Handling, refilling and other changes can affect their accuracy. Yesterday's consumption is unknown if the previous day's total was not recorded. The integration retains the latest 100 estimated drinking events across restarts; enable the disabled-by-default **Drinking history** sensor to view them in its `events` attribute.
 
 Estimated water volume uses approximately one millilitre per gram of reported water weight. It is not a separate physical measurement.
 
-Live entities become unavailable if MQTT disconnects or telemetry is stale. Local maintenance reminders remain available while the integration is loaded. Check the fountain's actual water level and operation independently of the integration.
+Measurements update as new MQTT telemetry arrives; the reporting frequency is determined by the fountain. The **Refresh state** button requests updated information. Availability and calendar-day rollover are checked every 30 seconds. Live entities become unavailable if MQTT disconnects or no telemetry has arrived for three minutes, with timeout detection on the next availability check. Local maintenance reminders remain available while the integration is loaded. Check the fountain's actual water level and operation independently of the integration.
+
+## Known limitations
+
+- Only the wired PLWF106 model is supported; automatic device discovery is not implemented.
+- An existing authorized local MQTT connection is required. The integration does not configure the fountain's network connection.
+- Consumption values are estimates rather than direct measurements of a pet's drinking.
+- No historical consumption is available from before the integration started recording.
+- Automated tests use simulated data; current hardware and firmware behavior still needs physical-device validation.
 
 ## Troubleshooting and removal
 
-Verify MQTT is connected and the configured device is reporting telemetry. If the integration is loaded but the device is unavailable, avoid relying on old sensor values. Download diagnostics from the integration entry menu for a summary of availability and telemetry status without private device identifiers or raw telemetry.
+| Symptom | What to check |
+| --- | --- |
+| Setup keeps retrying | Confirm Home Assistant's MQTT integration is connected. Retry after the broker is available. |
+| No live water reading during setup | Check the fountain is powered on and reporting normally, and confirm the configured identifier. |
+| Live entities are unavailable | Check MQTT connectivity and the fountain's connection. Entities recover automatically when valid telemetry returns. |
+| Cleaning due is unknown | Press **Mark as cleaned** after the next manual cleaning. |
+| Yesterday's consumption is unknown | Wait until a full calendar-day rollover has been recorded. |
+| Drinking history or Wi-Fi signal is missing | Enable the corresponding entity in the device's entity list. |
 
-Remove the integration from **Settings → Devices & services** and remove its component directory if manually installed.
+Review Home Assistant logs for availability transitions. Download diagnostics from the integration entry menu for a summary of availability and telemetry status without private device identifiers or raw telemetry.
+
+Remove an individual fountain entry from **Settings → Devices & services**. To uninstall the integration entirely, remove all Petlibro Local entries, delete its component directory if manually installed, and restart Home Assistant.
 
 ## Development
 
