@@ -15,6 +15,7 @@
     },
     "error": {
       "cannot_connect": "Home Assistant is not connected to the MQTT broker.",
+      "no_telemetry": "No live water reading was received. Check the fountain connection and identifier, then try again.",
       "invalid_device_id": "Enter an identifier without MQTT wildcard or slash characters"
     },
     "abort": {

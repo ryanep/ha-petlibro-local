@@ -10,6 +10,7 @@ from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.const import CONF_NAME
 
 from .const import CONF_DEVICE_ID, DOMAIN
+from .telemetry import async_wait_for_telemetry
 
 
 class PetlibroLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -36,14 +37,21 @@ class PetlibroLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             else:
                 await self.async_set_unique_id(device_id)
                 self._abort_if_unique_id_configured()
-                if not await mqtt.async_wait_for_mqtt_client(self.hass) or not mqtt.is_connected(self.hass):
+                if not await mqtt.async_wait_for_mqtt_client(
+                    self.hass
+                ) or not mqtt.is_connected(self.hass):
+                    errors["base"] = "cannot_connect"
+                elif not await async_wait_for_telemetry(self.hass, device_id):
+                    errors["base"] = "no_telemetry"
+                elif not mqtt.is_connected(self.hass):
                     errors["base"] = "cannot_connect"
                 else:
                     self._abort_if_unique_id_configured()
                     return self.async_create_entry(
                         title=user_input[CONF_NAME].strip() or "Petlibro Fountain",
                         data={
-                            CONF_NAME: user_input[CONF_NAME].strip() or "Petlibro Fountain",
+                            CONF_NAME: user_input[CONF_NAME].strip()
+                            or "Petlibro Fountain",
                             CONF_DEVICE_ID: device_id,
                         },
                     )
