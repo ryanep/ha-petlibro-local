@@ -23,8 +23,8 @@ async def async_setup_entry(
     manager: PetlibroMqttManager = entry.runtime_data
     async_add_entities(
         [
-            PetlibroLightTime(manager, CONF_LIGHT_START, "Light start"),
-            PetlibroLightTime(manager, CONF_LIGHT_END, "Light end"),
+            PetlibroLightTime(manager, CONF_LIGHT_START),
+            PetlibroLightTime(manager, CONF_LIGHT_END),
         ]
     )
 
@@ -35,11 +35,10 @@ class PetlibroLightTime(PetlibroEntity, TimeEntity):
     _attr_icon = "mdi:clock-outline"
 
     def __init__(
-        self, manager: PetlibroMqttManager, option: str, name: str
+        self, manager: PetlibroMqttManager, option: str
     ) -> None:
         super().__init__(manager, option)
         self.option = option
-        self._attr_name = name
 
     @property
     def native_value(self) -> time:

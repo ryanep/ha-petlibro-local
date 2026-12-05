@@ -18,6 +18,7 @@ class PetlibroEntity(Entity):
     def __init__(self, manager: PetlibroMqttManager, key: str) -> None:
         self.manager = manager
         self._attr_unique_id = f"{manager.device_id}_{key}"
+        self._attr_translation_key = key
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, manager.device_id)},
             manufacturer="Petlibro",

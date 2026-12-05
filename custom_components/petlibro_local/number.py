@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from homeassistant.components.number import (
     NumberEntity,
     NumberEntityDescription,
+    NumberDeviceClass,
     NumberMode,
 )
 from homeassistant.config_entries import ConfigEntry
@@ -29,7 +30,8 @@ class PetlibroNumberDescription(NumberEntityDescription):
 NUMBERS = (
     PetlibroNumberDescription(
         key="flow_on_duration",
-        name="Flow on duration",
+        translation_key="flow_on_duration",
+        device_class=NumberDeviceClass.DURATION,
         state_key="useWaterDuration",
         native_min_value=1,
         native_max_value=60,
@@ -40,7 +42,8 @@ NUMBERS = (
     ),
     PetlibroNumberDescription(
         key="flow_off_interval",
-        name="Flow off interval",
+        translation_key="flow_off_interval",
+        device_class=NumberDeviceClass.DURATION,
         state_key="useWaterInterval",
         native_min_value=1,
         native_max_value=120,
@@ -51,7 +54,8 @@ NUMBERS = (
     ),
     PetlibroNumberDescription(
         key="low_water_threshold",
-        name="Low-water threshold",
+        translation_key="low_water_threshold",
+        device_class=NumberDeviceClass.WEIGHT,
         state_key="lowWater",
         native_min_value=0,
         native_max_value=5000,
@@ -82,6 +86,7 @@ class PetlibroMaintenanceInterval(PetlibroEntity, NumberEntity):
     _attr_native_max_value = 365
     _attr_native_step = 1
     _attr_native_unit_of_measurement = UnitOfTime.DAYS
+    _attr_device_class = NumberDeviceClass.DURATION
     _attr_mode = NumberMode.BOX
     _attr_entity_category = EntityCategory.CONFIG
 
@@ -93,7 +98,6 @@ class PetlibroMaintenanceInterval(PetlibroEntity, NumberEntity):
 class PetlibroFilterLifespan(PetlibroMaintenanceInterval):
     """Configure the duration used for the next filter reset."""
 
-    _attr_name = "Filter lifespan"
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
         super().__init__(manager, CONF_FILTER_LIFESPAN)
@@ -109,7 +113,6 @@ class PetlibroFilterLifespan(PetlibroMaintenanceInterval):
 class PetlibroCleaningInterval(PetlibroMaintenanceInterval):
     """Configure the number of days between manual cleanings."""
 
-    _attr_name = "Cleaning interval"
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
         super().__init__(manager, CONF_CLEANING_INTERVAL)

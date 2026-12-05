@@ -31,7 +31,6 @@ async def async_setup_entry(
 class PetlibroPumpSwitch(PetlibroEntity, SwitchEntity):
     """Control the fountain pump."""
 
-    _attr_name = "Pump"
     _attr_icon = "mdi:water-pump"
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
@@ -55,7 +54,6 @@ class PetlibroPumpSwitch(PetlibroEntity, SwitchEntity):
 class PetlibroLightSwitch(PetlibroEntity, SwitchEntity):
     """Control the fountain's main light."""
 
-    _attr_name = "Light"
     _attr_icon = "mdi:lightbulb"
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
@@ -79,7 +77,6 @@ class PetlibroLightSwitch(PetlibroEntity, SwitchEntity):
 class PetlibroFilterLedSwitch(PetlibroEntity, SwitchEntity):
     """Control the filter status indicator."""
 
-    _attr_name = "Filter indicator"
     _attr_icon = "mdi:filter"
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
@@ -103,7 +100,6 @@ class PetlibroFilterLedSwitch(PetlibroEntity, SwitchEntity):
 class PetlibroLightScheduleSwitch(PetlibroEntity, SwitchEntity):
     """Enable the fountain's light schedule."""
 
-    _attr_name = "Light schedule"
     _attr_icon = "mdi:lightbulb-clock"
 
     def __init__(self, manager: PetlibroMqttManager) -> None:

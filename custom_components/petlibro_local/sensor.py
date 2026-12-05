@@ -65,7 +65,7 @@ def water_volume(state: dict[str, Any]) -> float | None:
 SENSORS = (
     PetlibroSensorDescription(
         key="water_weight",
-        name="Water weight",
+        translation_key="water_weight",
         value_fn=lambda state: state.get("currentWeight"),
         native_unit_of_measurement="g",
         device_class=SensorDeviceClass.WEIGHT,
@@ -74,7 +74,7 @@ SENSORS = (
     ),
     PetlibroSensorDescription(
         key="water_volume",
-        name="Estimated water volume",
+        translation_key="water_volume",
         value_fn=water_volume,
         native_unit_of_measurement=UnitOfVolume.MILLILITERS,
         device_class=SensorDeviceClass.VOLUME,
@@ -82,7 +82,7 @@ SENSORS = (
     ),
     PetlibroSensorDescription(
         key="water_percentage",
-        name="Water percentage",
+        translation_key="water_percentage",
         value_fn=lambda state: state.get("weightPercent"),
         native_unit_of_measurement="%",
         state_class=SensorStateClass.MEASUREMENT,
@@ -90,7 +90,7 @@ SENSORS = (
     ),
     PetlibroSensorDescription(
         key="wifi_signal",
-        name="Wi-Fi signal",
+        translation_key="wifi_signal",
         value_fn=lambda state: state.get("rssi"),
         native_unit_of_measurement="dBm",
         device_class=SensorDeviceClass.SIGNAL_STRENGTH,
@@ -99,7 +99,7 @@ SENSORS = (
     ),
     PetlibroSensorDescription(
         key="filter_replacement",
-        name="Filter replacement",
+        translation_key="filter_replacement",
         value_fn=filter_replacement,
         device_class=SensorDeviceClass.TIMESTAMP,
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -107,7 +107,7 @@ SENSORS = (
     ),
     PetlibroSensorDescription(
         key="filter_days_remaining",
-        name="Filter days remaining",
+        translation_key="filter_days_remaining",
         value_fn=filter_days_remaining,
         native_unit_of_measurement="d",
         device_class=SensorDeviceClass.DURATION,
@@ -117,7 +117,7 @@ SENSORS = (
     ),
     PetlibroSensorDescription(
         key="daily_consumption",
-        name="Water consumed today",
+        translation_key="daily_consumption",
         value_fn=lambda state: state.get("dailyConsumption"),
         native_unit_of_measurement="g",
         device_class=SensorDeviceClass.WEIGHT,
@@ -126,7 +126,7 @@ SENSORS = (
     ),
     PetlibroSensorDescription(
         key="yesterday_consumption",
-        name="Water consumed yesterday",
+        translation_key="yesterday_consumption",
         value_fn=lambda state: state.get("yesterdayConsumption"),
         native_unit_of_measurement="g",
         device_class=SensorDeviceClass.WEIGHT,
@@ -134,28 +134,28 @@ SENSORS = (
     ),
     PetlibroSensorDescription(
         key="last_drink",
-        name="Last drink",
+        translation_key="last_drink",
         value_fn=last_drink,
         device_class=SensorDeviceClass.TIMESTAMP,
         icon="mdi:water-check",
     ),
     PetlibroSensorDescription(
         key="firmware",
-        name="Firmware",
+        translation_key="firmware",
         value_fn=lambda state: state.get("softwareVersion"),
         entity_category=EntityCategory.DIAGNOSTIC,
         icon="mdi:chip",
     ),
     PetlibroSensorDescription(
         key="hardware",
-        name="Hardware",
+        translation_key="hardware",
         value_fn=lambda state: state.get("hardwareVersion"),
         entity_category=EntityCategory.DIAGNOSTIC,
         icon="mdi:memory",
     ),
     PetlibroSensorDescription(
         key="last_event",
-        name="Last event",
+        translation_key="last_event",
         value_fn=lambda state: state.get("lastCommand"),
         entity_category=EntityCategory.DIAGNOSTIC,
         icon="mdi:message-badge-outline",
@@ -179,7 +179,6 @@ async def async_setup_entry(
 class PetlibroDrinkingHistorySensor(PetlibroEntity, SensorEntity):
     """Expose the latest retained estimated drinking events."""
 
-    _attr_name = "Drinking history"
     _attr_entity_registry_enabled_default = False
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
@@ -201,7 +200,6 @@ class PetlibroDrinkingHistorySensor(PetlibroEntity, SensorEntity):
 class PetlibroLastCleanedSensor(PetlibroEntity, SensorEntity):
     """Expose the most recent recorded manual cleaning."""
 
-    _attr_name = "Last cleaned"
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 
     def __init__(self, manager: PetlibroMqttManager) -> None:

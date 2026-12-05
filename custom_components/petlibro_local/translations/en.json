@@ -20,5 +20,53 @@
     "abort": {
       "already_configured": "This fountain is already configured"
     }
+  },
+  "entity": {
+    "binary_sensor": {
+      "cleaning_due": {"name": "Cleaning due"},
+      "filter_due": {"name": "Filter due"},
+      "low_water": {"name": "Low water"}
+    },
+    "button": {
+      "mark_cleaned": {"name": "Mark as cleaned"},
+      "refresh": {"name": "Refresh state"},
+      "reset_filter": {"name": "Reset filter life"}
+    },
+    "number": {
+      "cleaning_interval": {"name": "Cleaning interval"},
+      "filter_lifespan": {"name": "Filter lifespan"},
+      "flow_off_interval": {"name": "Flow off interval"},
+      "flow_on_duration": {"name": "Flow on duration"},
+      "low_water_threshold": {"name": "Low-water threshold"}
+    },
+    "select": {
+      "flow_mode": {"name": "Flow mode"}
+    },
+    "sensor": {
+      "daily_consumption": {"name": "Water consumed today"},
+      "drinking_history": {"name": "Drinking history"},
+      "filter_days_remaining": {"name": "Filter days remaining"},
+      "filter_replacement": {"name": "Filter replacement"},
+      "firmware": {"name": "Firmware"},
+      "hardware": {"name": "Hardware"},
+      "last_cleaned": {"name": "Last cleaned"},
+      "last_drink": {"name": "Last drink"},
+      "last_event": {"name": "Last event"},
+      "water_percentage": {"name": "Water percentage"},
+      "water_volume": {"name": "Estimated water volume"},
+      "water_weight": {"name": "Water weight"},
+      "wifi_signal": {"name": "Wi-Fi signal"},
+      "yesterday_consumption": {"name": "Water consumed yesterday"}
+    },
+    "switch": {
+      "filter_indicator": {"name": "Filter indicator"},
+      "light": {"name": "Light"},
+      "light_schedule": {"name": "Light schedule"},
+      "pump": {"name": "Pump"}
+    },
+    "time": {
+      "light_end": {"name": "Light end"},
+      "light_start": {"name": "Light start"}
+    }
   }
 }

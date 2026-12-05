@@ -32,7 +32,6 @@ async def async_setup_entry(
 class PetlibroLowWaterSensor(PetlibroEntity, BinarySensorEntity):
     """Report whether water is below the configured threshold."""
 
-    _attr_name = "Low water"
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
     _attr_icon = "mdi:water-alert"
 
@@ -54,7 +53,6 @@ class PetlibroLowWaterSensor(PetlibroEntity, BinarySensorEntity):
 class PetlibroFilterDueSensor(PetlibroEntity, BinarySensorEntity):
     """Report whether filter replacement is due within three days."""
 
-    _attr_name = "Filter due"
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_icon = "mdi:filter-alert"
@@ -74,7 +72,6 @@ class PetlibroFilterDueSensor(PetlibroEntity, BinarySensorEntity):
 class PetlibroCleaningDueSensor(PetlibroEntity, BinarySensorEntity):
     """Report when the manual cleaning interval has elapsed."""
 
-    _attr_name = "Cleaning due"
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
