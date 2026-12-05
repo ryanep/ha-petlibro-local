@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import voluptuous as vol
+import probatio
 
 from homeassistant import config_entries
 from homeassistant.components import mqtt
+from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.const import CONF_NAME
-from homeassistant.data_entry_flow import FlowResult
 
 from .const import CONF_DEVICE_ID, DOMAIN
 
@@ -19,7 +19,7 @@ class PetlibroLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(
         self, user_input: dict[str, str] | None = None
-    ) -> FlowResult:
+    ) -> ConfigFlowResult:
         """Handle manual configuration."""
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -48,10 +48,10 @@ class PetlibroLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         },
                     )
 
-        schema = vol.Schema(
+        schema = probatio.Schema(
             {
-                vol.Required(CONF_NAME, default="Petlibro Fountain"): str,
-                vol.Required(CONF_DEVICE_ID): str,
+                probatio.Required(CONF_NAME, default="Petlibro Fountain"): str,
+                probatio.Required(CONF_DEVICE_ID): str,
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)

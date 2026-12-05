@@ -35,6 +35,34 @@ def test_drinking_history(manager: PetlibroMqttManager) -> None:
     assert restored.state.get("lastDrink") == 1000
 
 
+async def test_history_storage(manager: PetlibroMqttManager) -> None:
+    """Persist only the latest 100 events and preserve older storage formats."""
+    manager._restore_consumption({
+        "daily_consumption": 45,
+        "last_drink": 12345,
+    })
+    assert manager.drinking_history == []
+    assert manager.state["dailyConsumption"] == 45
+    assert manager.state["yesterdayConsumption"] is None
+    manager._restore_consumption({
+        "drinking_history": [
+            {"timestamp": float(i), "grams": 10.0} for i in range(120)
+        ],
+    })
+    await manager._store.async_save(manager._consumption_snapshot())
+    restored = PetlibroMqttManager(manager.hass, manager.entry)
+    stored = await restored._store.async_load()
+    assert stored is not None
+    restored._restore_consumption(stored)
+    assert len(restored.drinking_history) == 100
+    assert restored.drinking_history[0]["timestamp"] == 20.0
+    from custom_components.petlibro_local.sensor import PetlibroDrinkingHistorySensor
+
+    sensor = PetlibroDrinkingHistorySensor(restored)
+    assert sensor.available
+    assert sensor.native_value == 100
+    assert sensor.extra_state_attributes["events"] == restored.drinking_history
+
 def test_water_volume() -> None:
     from custom_components.petlibro_local.sensor import water_volume
 

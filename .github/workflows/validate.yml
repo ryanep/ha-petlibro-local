@@ -4,6 +4,8 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "0 8 * * 1"
 
 permissions:
   contents: read
@@ -38,4 +40,7 @@ jobs:
         run: pip install -r requirements-test.txt "pytest-homeassistant==${{ matrix.homeassistant }}"
       - if: matrix.homeassistant == 'latest'
         run: pip install -r requirements-test.txt
-      - run: pytest
+      - run: pip check
+      - run: python -m mypy
+      - run: python -m coverage run -m pytest
+      - run: python -m coverage report

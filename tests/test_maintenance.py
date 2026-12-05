@@ -39,6 +39,8 @@ async def test_cleaning_reminder(manager: PetlibroMqttManager) -> None:
     with patch("custom_components.petlibro_local.coordinator.time.time", return_value=1000):
         await PetlibroMarkCleanedButton(manager).async_press()
         assert due.is_on is False
+        from custom_components.petlibro_local.sensor import PetlibroLastCleanedSensor
+        assert PetlibroLastCleanedSensor(manager).native_value.timestamp() == 1000
     with patch("custom_components.petlibro_local.coordinator.time.time", return_value=1000 + 3 * 86400):
         assert due.is_on is True
         await PetlibroMarkCleanedButton(manager).async_press()

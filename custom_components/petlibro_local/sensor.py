@@ -57,7 +57,12 @@ def last_drink(state: dict[str, Any]) -> datetime | None:
 def water_volume(state: dict[str, Any]) -> float | None:
     """Estimate volume using approximately one gram of water per millilitre."""
     weight = state.get("currentWeight")
-    if type(weight) not in (float, int) or not math.isfinite(weight) or weight < 0:
+    if (
+        not isinstance(weight, int | float)
+        or isinstance(weight, bool)
+        or not math.isfinite(weight)
+        or weight < 0
+    ):
         return None
     return float(weight)
 
