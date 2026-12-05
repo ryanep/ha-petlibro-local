@@ -19,3 +19,17 @@ def test_yesterday_rollover(manager: PetlibroMqttManager) -> None:
         assert manager._rollover_consumption()
         manager._update_consumption_state()
         assert manager.state["yesterdayConsumption"] is None
+
+
+def test_drinking_history(manager: PetlibroMqttManager) -> None:
+    """Keep a bounded list of accepted estimates across storage reloads."""
+    with patch("custom_components.petlibro_local.coordinator.time.time", return_value=1000):
+        manager._weight_seen_at = 999
+        manager._record_drink(500, 480)
+        manager._record_drink(480, 460)
+    assert manager.drinking_history == [{"timestamp": 1000, "grams": 20.0}]
+    stored = manager._consumption_snapshot()
+    restored = PetlibroMqttManager(manager.hass, manager.entry)
+    restored._restore_consumption(stored)
+    assert restored.drinking_history == manager.drinking_history
+    assert restored.state.get("lastDrink") == 1000

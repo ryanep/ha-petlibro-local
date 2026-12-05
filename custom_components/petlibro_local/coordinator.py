@@ -7,8 +7,9 @@ from collections.abc import Callable
 from datetime import UTC, timedelta
 import json
 import logging
+import math
 import time
-from typing import Any
+from typing import Any, TypedDict
 
 from homeassistant.components import mqtt
 from homeassistant.config_entries import ConfigEntry
@@ -31,7 +32,15 @@ ACK_COMMANDS = {"BINDING", "DEVICE_LOG_REPORT_EVENT", "DEVICE_START_EVENT"}
 MIN_DRINK_GRAMS = 5
 MAX_DRINK_GRAMS = 500
 DRINK_DEDUP_SECONDS = 15
+MAX_DRINK_HISTORY = 100
 _LOGGER = logging.getLogger(__name__)
+
+
+class DrinkEstimate(TypedDict):
+    """Locally inferred drinking event."""
+
+    timestamp: float
+    grams: float
 
 
 class PetlibroMqttManager:
@@ -55,6 +64,7 @@ class PetlibroMqttManager:
         self._daily_consumption = 0.0
         self._yesterday_consumption: float | None = None
         self._last_drink = 0.0
+        self._drinking_history: list[DrinkEstimate] = []
         self._weight_seen_at = 0.0
 
     @property
@@ -106,14 +116,7 @@ class PetlibroMqttManager:
         """Subscribe and request initial state."""
         stored = await self._store.async_load()
         if isinstance(stored, dict):
-            self._consumption_date = str(
-                stored.get("consumption_date", self._consumption_date)
-            )
-            self._daily_consumption = float(stored.get("daily_consumption", 0))
-            yesterday = stored.get("yesterday_consumption")
-            if isinstance(yesterday, int | float):
-                self._yesterday_consumption = float(yesterday)
-            self._last_drink = float(stored.get("last_drink", 0))
+            self._restore_consumption(stored)
         if self._rollover_consumption():
             self._save_consumption()
         self._update_consumption_state()
@@ -385,6 +388,7 @@ class PetlibroMqttManager:
         if (
             not self._weight_seen_at
             or now - self._weight_seen_at > 120
+            or not math.isfinite(drop)
             or drop < MIN_DRINK_GRAMS
             or drop > MAX_DRINK_GRAMS
             or now - self._last_drink < DRINK_DEDUP_SECONDS
@@ -394,6 +398,8 @@ class PetlibroMqttManager:
         self._rollover_consumption()
         self._daily_consumption += drop
         self._last_drink = now
+        self._drinking_history.append({"timestamp": now, "grams": round(drop, 1)})
+        del self._drinking_history[:-MAX_DRINK_HISTORY]
         self._update_consumption_state()
         self._save_consumption()
         _LOGGER.info("Detected %.0f g drink for %s", drop, self.device_id)
@@ -423,15 +429,45 @@ class PetlibroMqttManager:
         self.state["lastDrink"] = self._last_drink or None
 
     def _save_consumption(self) -> None:
-        self._store.async_delay_save(
-            lambda: {
-                "consumption_date": self._consumption_date,
-                "daily_consumption": self._daily_consumption,
-                "yesterday_consumption": self._yesterday_consumption,
-                "last_drink": self._last_drink,
-            },
-            1,
+        self._store.async_delay_save(self._consumption_snapshot, 1)
+
+    @property
+    def drinking_history(self) -> list[DrinkEstimate]:
+        """Return a copy of the retained estimates."""
+        return [event.copy() for event in self._drinking_history]
+
+    def _consumption_snapshot(self) -> dict[str, Any]:
+        return {
+            "consumption_date": self._consumption_date,
+            "daily_consumption": self._daily_consumption,
+            "yesterday_consumption": self._yesterday_consumption,
+            "last_drink": self._last_drink,
+            "drinking_history": self.drinking_history,
+        }
+
+    def _restore_consumption(self, stored: dict[str, Any]) -> None:
+        """Restore current and older storage formats."""
+        self._consumption_date = str(
+            stored.get("consumption_date", self._consumption_date)
         )
+        self._daily_consumption = float(stored.get("daily_consumption", 0))
+        yesterday = stored.get("yesterday_consumption")
+        self._yesterday_consumption = (
+            float(yesterday) if isinstance(yesterday, int | float) else None
+        )
+        self._last_drink = float(stored.get("last_drink", 0))
+        history = stored.get("drinking_history", [])
+        if isinstance(history, list):
+            self._drinking_history = [
+                {"timestamp": float(event["timestamp"]), "grams": float(event["grams"])}
+                for event in history[-MAX_DRINK_HISTORY:]
+                if isinstance(event, dict)
+                and isinstance(event.get("timestamp"), int | float)
+                and isinstance(event.get("grams"), int | float)
+                and math.isfinite(event["timestamp"])
+                and math.isfinite(event["grams"])
+            ]
+        self._update_consumption_state()
 
     async def _async_resynchronize(self) -> None:
         """Refresh time and attributes after the fountain appears."""

@@ -157,8 +157,30 @@ async def async_setup_entry(
     manager: PetlibroMqttManager = entry.runtime_data
     async_add_entities(
         [PetlibroSensor(manager, description) for description in SENSORS]
-        + [PetlibroLastCleanedSensor(manager)]
+        + [PetlibroLastCleanedSensor(manager), PetlibroDrinkingHistorySensor(manager)]
     )
+
+
+class PetlibroDrinkingHistorySensor(PetlibroEntity, SensorEntity):
+    """Expose the latest retained estimated drinking events."""
+
+    _attr_name = "Drinking history"
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, manager: PetlibroMqttManager) -> None:
+        super().__init__(manager, "drinking_history")
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> int:
+        return len(self.manager.drinking_history)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"events": self.manager.drinking_history}
 
 
 class PetlibroLastCleanedSensor(PetlibroEntity, SensorEntity):
