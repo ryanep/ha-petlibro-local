@@ -14,6 +14,7 @@
       }
     },
     "error": {
+      "cannot_connect": "Home Assistant is not connected to the MQTT broker.",
       "invalid_device_id": "Enter an identifier without MQTT wildcard or slash characters"
     },
     "abort": {

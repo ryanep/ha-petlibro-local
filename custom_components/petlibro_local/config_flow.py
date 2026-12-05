@@ -5,6 +5,7 @@ from __future__ import annotations
 import voluptuous as vol
 
 from homeassistant import config_entries
+from homeassistant.components import mqtt
 from homeassistant.const import CONF_NAME
 from homeassistant.data_entry_flow import FlowResult
 
@@ -35,13 +36,17 @@ class PetlibroLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             else:
                 await self.async_set_unique_id(device_id)
                 self._abort_if_unique_id_configured()
-                return self.async_create_entry(
-                    title=user_input[CONF_NAME].strip() or "Petlibro Fountain",
-                    data={
-                        CONF_NAME: user_input[CONF_NAME].strip() or "Petlibro Fountain",
-                        CONF_DEVICE_ID: device_id,
-                    },
-                )
+                if not await mqtt.async_wait_for_mqtt_client(self.hass) or not mqtt.is_connected(self.hass):
+                    errors["base"] = "cannot_connect"
+                else:
+                    self._abort_if_unique_id_configured()
+                    return self.async_create_entry(
+                        title=user_input[CONF_NAME].strip() or "Petlibro Fountain",
+                        data={
+                            CONF_NAME: user_input[CONF_NAME].strip() or "Petlibro Fountain",
+                            CONF_DEVICE_ID: device_id,
+                        },
+                    )
 
         schema = vol.Schema(
             {
