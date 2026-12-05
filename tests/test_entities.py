@@ -129,6 +129,26 @@ async def test_device_metadata(
     assert categories["low_water"] is None
 
 
+async def test_device_versions_at_setup(
+    hass: HomeAssistant, entry: MockConfigEntry, device_registry: dr.DeviceRegistry
+) -> None:
+    """Register versions already known when the platforms start."""
+
+    async def setup(manager: PetlibroMqttManager) -> None:
+        manager.state.update(softwareVersion="0.0.17", hardwareVersion="1.0")
+        manager._notify()
+
+    with patch.object(PetlibroMqttManager, "async_setup", new=setup):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    device = device_registry.async_get_device_by_identifier(
+        ("petlibro_local", "test-fountain"), entry.entry_id
+    )
+    assert device is not None
+    assert device.sw_version == "0.0.17"
+    assert device.hw_version == "1.0"
+
+
 async def test_refresh_button(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     """A refresh action uses the existing adapter and records a button press."""
     with patch.object(PetlibroMqttManager, "async_setup", new=AsyncMock()):

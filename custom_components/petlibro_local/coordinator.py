@@ -203,12 +203,12 @@ class PetlibroMqttManager:
             elif self._last_reported_available is False:
                 _LOGGER.info("%s is available again", self.name)
             self._last_reported_available = available
-        self._update_device_versions()
+        self.async_update_device_versions()
         for listener in self._listeners:
             listener()
 
     @callback
-    def _update_device_versions(self) -> None:
+    def async_update_device_versions(self) -> None:
         """Update the registry from reported version fields when available."""
         software = self.state.get("softwareVersion")
         hardware = self.state.get("hardwareVersion")
