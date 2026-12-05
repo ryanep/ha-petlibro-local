@@ -128,6 +128,27 @@ python -m coverage run -m pytest
 python -m coverage report
 ```
 
+### Quality and release readiness
+
+The integration follows the [Home Assistant integration quality scale](https://contributors.home-assistant.io/core/quality-scale/) as development guidance. Custom integrations cannot receive an official tier rating.
+
+| Platinum requirement | Assessment |
+| --- | --- |
+| Asynchronous dependencies | Uses Home Assistant's asynchronous MQTT integration directly, with no additional package dependencies. |
+| Inject a web session | Not applicable; the integration does not use an HTTP client. |
+| Strict typing | Enabled in `pyproject.toml` and checked in CI. |
+
+Before publishing the first release:
+
+- [ ] Reach more than 95% test coverage in every integration module. The coordinator remains below this threshold.
+- [ ] Verify normal installation, reconnect and reload behavior on a physical PLWF106 with an authorized local MQTT connection.
+- [ ] Confirm reservoir readings, consumption persistence, maintenance reminders and supported controls against the physical device.
+- [ ] Confirm diagnostics do not expose sensitive data from an actual installation.
+- [ ] Resolve the outstanding quality-scale discovery assessment.
+- [ ] Confirm the minimum Home Assistant version, supported firmware and known limitations against the physical-device results.
+- [ ] Run the CI matrix and HACS validation when the repository is eligible.
+- [ ] Review release notes and choose a release version before creating a tag or release.
+
 ## Attribution
 
 See [third-party-notices.md](third-party-notices.md) for third-party attribution and licensing.
