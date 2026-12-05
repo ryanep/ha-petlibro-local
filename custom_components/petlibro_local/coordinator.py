@@ -53,6 +53,7 @@ class PetlibroMqttManager:
         )
         self._consumption_date = dt_util.now().date().isoformat()
         self._daily_consumption = 0.0
+        self._yesterday_consumption: float | None = None
         self._last_drink = 0.0
         self._weight_seen_at = 0.0
 
@@ -109,6 +110,9 @@ class PetlibroMqttManager:
                 stored.get("consumption_date", self._consumption_date)
             )
             self._daily_consumption = float(stored.get("daily_consumption", 0))
+            yesterday = stored.get("yesterday_consumption")
+            if isinstance(yesterday, int | float):
+                self._yesterday_consumption = float(yesterday)
             self._last_drink = float(stored.get("last_drink", 0))
         if self._rollover_consumption():
             self._save_consumption()
@@ -396,15 +400,26 @@ class PetlibroMqttManager:
 
     def _rollover_consumption(self) -> bool:
         """Reset the running total at the local calendar-day boundary."""
-        today = dt_util.now().date().isoformat()
+        local_date = dt_util.now().date()
+        today = local_date.isoformat()
         if self._consumption_date == today:
             return False
+        self._yesterday_consumption = (
+            self._daily_consumption
+            if self._consumption_date == (local_date - timedelta(days=1)).isoformat()
+            else None
+        )
         self._consumption_date = today
         self._daily_consumption = 0
         return True
 
     def _update_consumption_state(self) -> None:
         self.state["dailyConsumption"] = round(self._daily_consumption, 1)
+        self.state["yesterdayConsumption"] = (
+            round(self._yesterday_consumption, 1)
+            if self._yesterday_consumption is not None
+            else None
+        )
         self.state["lastDrink"] = self._last_drink or None
 
     def _save_consumption(self) -> None:
@@ -412,6 +427,7 @@ class PetlibroMqttManager:
             lambda: {
                 "consumption_date": self._consumption_date,
                 "daily_consumption": self._daily_consumption,
+                "yesterday_consumption": self._yesterday_consumption,
                 "last_drink": self._last_drink,
             },
             1,

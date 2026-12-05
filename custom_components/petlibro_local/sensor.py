@@ -110,6 +110,14 @@ SENSORS = (
         icon="mdi:cup-water",
     ),
     PetlibroSensorDescription(
+        key="yesterday_consumption",
+        name="Water consumed yesterday",
+        value_fn=lambda state: state.get("yesterdayConsumption"),
+        native_unit_of_measurement="g",
+        device_class=SensorDeviceClass.WEIGHT,
+        icon="mdi:cup-water",
+    ),
+    PetlibroSensorDescription(
         key="last_drink",
         name="Last drink",
         value_fn=last_drink,
