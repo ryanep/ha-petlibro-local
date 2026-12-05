@@ -6,6 +6,8 @@ A native Home Assistant integration for the wired Petlibro Dockstream 2 Smart Fo
 
 An independent community integration, not affiliated with Petlibro.
 
+> **Development preview:** There is no published release yet. Automated tests cover Home Assistant 2026.11.0 and 2026.12.0, but physical-device validation is still outstanding. Expect changes before the first release.
+
 ## Supported devices
 
 | Device | Model | Support |
@@ -127,6 +129,8 @@ python -m mypy
 python -m coverage run -m pytest
 python -m coverage report
 ```
+
+See [contributing.md](contributing.md) for contribution and bug-reporting guidance, and [security.md](security.md) for reporting security or privacy concerns.
 
 ### Quality and release readiness
 
