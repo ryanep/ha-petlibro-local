@@ -8,8 +8,10 @@ import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.petlibro_local.const import DOMAIN
+from custom_components.petlibro_local.coordinator import PetlibroMqttManager
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 
 async def test_broker_unavailable(hass: HomeAssistant) -> None:
@@ -161,3 +163,43 @@ async def test_cancelled_validation_unsubscribes(hass: HomeAssistant) -> None:
         with pytest.raises(asyncio.CancelledError):
             await task
     unsubscribe.assert_called_once_with()
+
+
+async def test_reconfigure_name(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Change the label of the same fountain, keeping its existing entities."""
+    with patch.object(PetlibroMqttManager, "async_setup", new=AsyncMock()):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        before = er.async_entries_for_config_entry(entity_registry, entry.entry_id)
+        identities = {entity.entity_id: entity.id for entity in before}
+        device_id = before[0].device_id
+        assert device_id is not None
+        form = await entry.start_reconfigure_flow(hass)
+        assert form["type"] is FlowResultType.FORM
+        assert form["step_id"] == "reconfigure"
+        invalid = await hass.config_entries.flow.async_configure(
+            form["flow_id"], {"name": " "}
+        )
+        assert invalid["errors"] == {"name": "invalid_name"}
+        assert entry.data["name"] == "Fountain"
+        result = await hass.config_entries.flow.async_configure(
+            form["flow_id"], {"name": " Kitchen fountain "}
+        )
+        await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert entry.title == "Kitchen fountain"
+    assert entry.data == {"name": "Kitchen fountain", "device_id": "test-fountain"}
+    assert entry.unique_id == "test-fountain"
+    assert entry.runtime_data.name == "Kitchen fountain"
+    after = er.async_entries_for_config_entry(entity_registry, entry.entry_id)
+    assert {entity.entity_id: entity.id for entity in after} == identities
+    assert {entity.device_id for entity in after} == {device_id}
+    device = device_registry.async_get(device_id)
+    assert device is not None
+    assert device.name == "Kitchen fountain"

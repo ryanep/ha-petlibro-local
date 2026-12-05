@@ -63,3 +63,29 @@ class PetlibroLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, str] | None = None
+    ) -> ConfigFlowResult:
+        """Reconfigure the label without changing the device identity."""
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            name = user_input[CONF_NAME].strip()
+            if name:
+                return self.async_update_reload_and_abort(
+                    entry,
+                    title=name,
+                    data_updates={CONF_NAME: name},
+                    reload_even_if_entry_is_unchanged=False,
+                )
+            errors[CONF_NAME] = "invalid_name"
+
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(
+                probatio.Schema({probatio.Required(CONF_NAME): str}),
+                {CONF_NAME: entry.data[CONF_NAME]},
+            ),
+            errors=errors,
+        )

@@ -1,6 +1,13 @@
 {
   "config": {
     "step": {
+      "reconfigure": {
+        "title": "Reconfigure fountain",
+        "description": "Change the name of this fountain while retaining its existing entities. Add a separate entry for a different fountain.",
+        "data": {
+          "name": "Name"
+        }
+      },
       "user": {
         "title": "Add a local Petlibro fountain",
         "description": "The fountain must already connect to Home Assistant's MQTT broker.",
@@ -16,7 +23,8 @@
     "error": {
       "cannot_connect": "Home Assistant is not connected to the MQTT broker.",
       "no_telemetry": "No live water reading was received. Check the fountain connection and identifier, then try again.",
-      "invalid_device_id": "Enter an identifier without MQTT wildcard or slash characters"
+      "invalid_device_id": "Enter an identifier without MQTT wildcard or slash characters",
+      "invalid_name": "Enter a name for the fountain."
     },
     "abort": {
       "already_configured": "This fountain is already configured"
