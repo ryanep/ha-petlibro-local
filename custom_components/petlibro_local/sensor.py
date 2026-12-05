@@ -19,6 +19,7 @@ from homeassistant.const import EntityCategory, UnitOfVolume
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .calibration import valid_weight
 from .coordinator import PetlibroConfigEntry, PetlibroMqttManager
 from .entity import PetlibroEntity
 
@@ -57,15 +58,7 @@ def last_drink(state: dict[str, Any]) -> datetime | None:
 
 def water_volume(state: dict[str, Any]) -> float | None:
     """Estimate volume using approximately one gram of water per millilitre."""
-    weight = state.get("currentWeight")
-    if (
-        not isinstance(weight, int | float)
-        or isinstance(weight, bool)
-        or not math.isfinite(weight)
-        or weight < 0
-    ):
-        return None
-    return float(weight)
+    return valid_weight(state.get("currentWeight"))
 
 
 SENSORS = (
@@ -227,4 +220,9 @@ class PetlibroSensor(PetlibroEntity, SensorEntity):
     @property
     def native_value(self) -> Any:
         """Return the latest reported value."""
+        if self.manager.calibration_range is not None:
+            if self.entity_description.key == "water_volume":
+                return self.manager.water_volume
+            if self.entity_description.key == "water_percentage":
+                return self.manager.water_percentage
         return self.entity_description.value_fn(self.manager.state)

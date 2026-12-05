@@ -50,7 +50,7 @@ To change the fountain name, select **Reconfigure** from its integration entry m
 
 | Area | Entities and controls |
 | --- | --- |
-| Reservoir | Water percentage, water weight, estimated water volume, low water, low-water threshold |
+| Reservoir | Water percentage, water weight, estimated water volume, low water, low-water threshold, calibrate empty, calibrate full, reset calibration |
 | Drinking | Water consumed today, water consumed yesterday, last drink, drinking history (disabled by default) |
 | Maintenance | Filter replacement date, days remaining, filter due, filter lifespan, reset filter life, cleaning interval, cleaning due, mark as cleaned, last cleaned |
 | Flow | Pump, flow mode, flow on duration, flow off interval |
@@ -65,6 +65,21 @@ The device page groups configuration controls and diagnostic entities separately
 - **Cleaning interval:** defaults to seven days. Press **Mark as cleaned** after cleaning the fountain by hand. The **Cleaning due** sensor becomes active when the configured time elapses. Before the first recorded cleaning, its state is unknown. This reminder does not operate the pump or start a cleaning cycle.
 
 Use Home Assistant notifications or automations to remind you when a maintenance sensor becomes active.
+
+## Reservoir calibration
+
+If the reported water level is inaccurate, use the optional local calibration buttons in the fountain's **Configuration** section:
+
+1. Empty the tank and refit it to the base on a flat, stable surface.
+2. Wait for the **Water weight** reading to settle and press **Calibrate empty**.
+3. Fill the tank to the maximum line, refit it in the same position, and wait for the new weight reading.
+4. Press **Calibrate full**.
+
+Both references must be captured from recent, valid readings, and the full reference must be higher than the empty reference. After both are recorded, Home Assistant maps them to 0–100% and an estimated 0–3,000 mL. The **Low water** sensor compares the corrected volume (approximately one gram per millilitre) with the configured low-water threshold.
+
+The raw **Water weight** sensor and existing consumption estimates continue to use reported measurements. Calibration is stored locally across restarts and does not change the fountain's internal calibration, pump protection or physical water level.
+
+Press **Reset calibration** to return to the original readings. Pressing **Calibrate empty** again starts a new two-point calibration.
 
 ## Automation example
 

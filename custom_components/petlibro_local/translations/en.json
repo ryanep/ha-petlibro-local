@@ -31,6 +31,12 @@
     }
   },
   "exceptions": {
+    "calibration_reading_required": {
+      "message": "Wait for a recent, valid water weight reading before calibrating."
+    },
+    "calibration_full_invalid": {
+      "message": "Calibrate the empty tank first, then fill it and wait for a higher weight reading."
+    },
     "mqtt_unavailable": {
       "message": "Home Assistant MQTT is not available"
     },
@@ -45,6 +51,9 @@
       "low_water": {"name": "Low water"}
     },
     "button": {
+      "calibrate_empty": {"name": "Calibrate empty"},
+      "calibrate_full": {"name": "Calibrate full"},
+      "reset_calibration": {"name": "Reset calibration"},
       "mark_cleaned": {"name": "Mark as cleaned"},
       "refresh": {"name": "Refresh state"},
       "reset_filter": {"name": "Reset filter life"}

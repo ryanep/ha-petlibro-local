@@ -23,7 +23,14 @@ async def async_setup_entry(
     """Set up the refresh button."""
     manager: PetlibroMqttManager = entry.runtime_data
     async_add_entities(
-        [PetlibroRefreshButton(manager), PetlibroResetFilterButton(manager), PetlibroMarkCleanedButton(manager)]
+        [
+            PetlibroRefreshButton(manager),
+            PetlibroResetFilterButton(manager),
+            PetlibroMarkCleanedButton(manager),
+            PetlibroCalibrationButton(manager, full=False),
+            PetlibroCalibrationButton(manager, full=True),
+            PetlibroResetCalibrationButton(manager),
+        ]
     )
 
 
@@ -72,3 +79,32 @@ class PetlibroMarkCleanedButton(PetlibroEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         self.manager.mark_cleaned()
+
+
+class PetlibroCalibrationButton(PetlibroEntity, ButtonEntity):
+    """Record an empty or full reservoir reference."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, manager: PetlibroMqttManager, *, full: bool) -> None:
+        super().__init__(manager, "calibrate_full" if full else "calibrate_empty")
+        self._full = full
+
+    async def async_press(self) -> None:
+        self.manager.calibrate_water(full=self._full)
+
+
+class PetlibroResetCalibrationButton(PetlibroEntity, ButtonEntity):
+    """Clear locally stored reservoir calibration."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, manager: PetlibroMqttManager) -> None:
+        super().__init__(manager, "reset_calibration")
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    async def async_press(self) -> None:
+        self.manager.reset_water_calibration()

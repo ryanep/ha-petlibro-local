@@ -6,6 +6,9 @@
       "low_water": {"default": "mdi:water-alert"}
     },
     "button": {
+      "calibrate_empty": {"default": "mdi:scale"},
+      "calibrate_full": {"default": "mdi:scale"},
+      "reset_calibration": {"default": "mdi:restore"},
       "mark_cleaned": {"default": "mdi:check-circle-outline"},
       "refresh": {"default": "mdi:refresh"},
       "reset_filter": {"default": "mdi:filter-check"}

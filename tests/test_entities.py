@@ -29,7 +29,7 @@ async def test_translated_entities(
     registry_entries = er.async_entries_for_config_entry(
         entity_registry, entry.entry_id
     )
-    assert len(registry_entries) == 32
+    assert len(registry_entries) == 35
     translations = await async_get_translations(
         hass, "en", "entity", {"petlibro_local"}
     )

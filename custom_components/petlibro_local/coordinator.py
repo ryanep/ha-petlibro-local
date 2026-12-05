@@ -15,16 +15,18 @@ from homeassistant.components import mqtt
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_NAME
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
+from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .calibration import calibrated_volume, valid_weight
 from .const import (
     CONF_CLEANING_INTERVAL, CONF_DEVICE_ID, CONF_FILTER_LIFESPAN,
     CONF_LAST_CLEANED, CONF_LIGHT_END, CONF_LIGHT_START,
     DEFAULT_CLEANING_INTERVAL, DEFAULT_FILTER_LIFESPAN, DOMAIN, MODEL,
+    CONF_EMPTY_WEIGHT, CONF_FULL_WEIGHT, RESERVOIR_CAPACITY_ML,
 )
 
 
@@ -116,6 +118,69 @@ class PetlibroMqttManager:
         self.hass.config_entries.async_update_entry(
             self.entry, options={**self.entry.options, key: value}
         )
+        self._notify()
+
+    @property
+    def calibration_range(self) -> tuple[float, float] | None:
+        """Return the saved reference pair if calibration is complete."""
+        empty = valid_weight(self.entry.options.get(CONF_EMPTY_WEIGHT))
+        full = valid_weight(self.entry.options.get(CONF_FULL_WEIGHT))
+        if empty is None or full is None or full <= empty:
+            return None
+        return empty, full
+
+    @property
+    def water_volume(self) -> float | None:
+        """Return the estimated reservoir volume in millilitres."""
+        weight = valid_weight(self.state.get("currentWeight"))
+        if weight is None:
+            return None
+        if (references := self.calibration_range) is not None:
+            return calibrated_volume(weight, *references)
+        return weight
+
+    @property
+    def water_percentage(self) -> Any:
+        """Use local calibration when both references are present."""
+        if self.calibration_range is None:
+            return self.state.get("weightPercent")
+        volume = self.water_volume
+        return None if volume is None else round(volume / RESERVOIR_CAPACITY_ML * 100, 1)
+
+    @callback
+    def calibrate_water(self, *, full: bool) -> None:
+        """Capture a recent weight as an empty or full reference."""
+        weight = valid_weight(self.state.get("currentWeight"))
+        if (
+            weight is None
+            or not self.available
+            or not self._weight_seen_at
+            or time.time() - self._weight_seen_at > 120
+        ):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="calibration_reading_required"
+            )
+        options = dict(self.entry.options)
+        if full:
+            empty = valid_weight(options.get(CONF_EMPTY_WEIGHT))
+            if empty is None or weight <= empty:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN, translation_key="calibration_full_invalid"
+                )
+            options[CONF_FULL_WEIGHT] = weight
+        else:
+            options[CONF_EMPTY_WEIGHT] = weight
+            options.pop(CONF_FULL_WEIGHT, None)
+        self.hass.config_entries.async_update_entry(self.entry, options=options)
+        self._notify()
+
+    @callback
+    def reset_water_calibration(self) -> None:
+        """Remove both references and return to reported readings."""
+        options = dict(self.entry.options)
+        options.pop(CONF_EMPTY_WEIGHT, None)
+        options.pop(CONF_FULL_WEIGHT, None)
+        self.hass.config_entries.async_update_entry(self.entry, options=options)
         self._notify()
 
     async def async_setup(self) -> None:

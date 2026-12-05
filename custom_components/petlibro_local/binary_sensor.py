@@ -12,6 +12,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .calibration import valid_weight
 from .coordinator import PetlibroConfigEntry, PetlibroMqttManager
 from .entity import PetlibroEntity
 
@@ -41,13 +42,11 @@ class PetlibroLowWaterSensor(PetlibroEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool | None:
         """Return whether the reservoir is low."""
-        weight = self.manager.state.get("currentWeight")
-        threshold = self.manager.state.get("lowWater")
-        if not isinstance(weight, int | float) or not isinstance(
-            threshold, int | float
-        ):
+        weight = self.manager.water_volume
+        threshold = valid_weight(self.manager.state.get("lowWater"))
+        if weight is None or threshold is None:
             return None
-        return weight < threshold
+        return weight == 0 or weight < threshold
 
 
 class PetlibroFilterDueSensor(PetlibroEntity, BinarySensorEntity):
