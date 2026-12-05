@@ -100,6 +100,7 @@ SENSORS = (
         native_unit_of_measurement="dBm",
         device_class=SensorDeviceClass.SIGNAL_STRENGTH,
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
     ),
     PetlibroSensorDescription(
@@ -198,6 +199,7 @@ class PetlibroLastCleanedSensor(PetlibroEntity, SensorEntity):
     """Expose the most recent recorded manual cleaning."""
 
     _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
         super().__init__(manager, "last_cleaned")

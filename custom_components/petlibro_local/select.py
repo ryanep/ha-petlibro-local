@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from homeassistant.components.select import SelectEntity
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -32,6 +33,8 @@ async def async_setup_entry(
 
 class PetlibroFlowModeSelect(PetlibroEntity, SelectEntity):
     """Select the fountain's flow mode."""
+
+    _attr_entity_category = EntityCategory.CONFIG
 
     _attr_options = list(FLOW_MODES)
 

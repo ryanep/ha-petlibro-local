@@ -6,6 +6,7 @@ from datetime import time
 
 from homeassistant.components.time import TimeEntity
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -33,6 +34,8 @@ async def async_setup_entry(
 
 class PetlibroLightTime(PetlibroEntity, TimeEntity):
     """Configure one end of the local light schedule."""
+
+    _attr_entity_category = EntityCategory.CONFIG
 
 
     def __init__(

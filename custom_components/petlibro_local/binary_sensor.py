@@ -73,6 +73,7 @@ class PetlibroCleaningDueSensor(PetlibroEntity, BinarySensorEntity):
     """Report when the manual cleaning interval has elapsed."""
 
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
         super().__init__(manager, "cleaning_due")

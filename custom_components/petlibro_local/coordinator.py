@@ -16,6 +16,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_NAME
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -202,8 +203,30 @@ class PetlibroMqttManager:
             elif self._last_reported_available is False:
                 _LOGGER.info("%s is available again", self.name)
             self._last_reported_available = available
+        self._update_device_versions()
         for listener in self._listeners:
             listener()
+
+    @callback
+    def _update_device_versions(self) -> None:
+        """Update the registry from reported version fields when available."""
+        software = self.state.get("softwareVersion")
+        hardware = self.state.get("hardwareVersion")
+        software = software.strip() if isinstance(software, str) else None
+        hardware = hardware.strip() if isinstance(hardware, str) else None
+        if not software and not hardware:
+            return
+        registry = dr.async_get(self.hass)
+        device = registry.async_get_device_by_identifier(
+            (DOMAIN, self.device_id), self.entry.entry_id
+        )
+        if device is None:
+            return
+        registry.async_update_device(
+            device.id,
+            sw_version=software or device.sw_version,
+            hw_version=hardware or device.hw_version,
+        )
 
     @callback
     def _availability_tick(self, now: Any) -> None:

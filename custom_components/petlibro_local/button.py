@@ -6,6 +6,7 @@ import time
 
 from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -30,6 +31,8 @@ async def async_setup_entry(
 class PetlibroRefreshButton(PetlibroEntity, ButtonEntity):
     """Request current fountain attributes."""
 
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
         super().__init__(manager, "refresh")
@@ -41,6 +44,8 @@ class PetlibroRefreshButton(PetlibroEntity, ButtonEntity):
 
 class PetlibroResetFilterButton(PetlibroEntity, ButtonEntity):
     """Reset the device's filter replacement timer."""
+
+    _attr_entity_category = EntityCategory.CONFIG
 
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
@@ -57,6 +62,7 @@ class PetlibroResetFilterButton(PetlibroEntity, ButtonEntity):
 class PetlibroMarkCleanedButton(PetlibroEntity, ButtonEntity):
     """Record that the fountain was cleaned manually."""
 
+    _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
         super().__init__(manager, "mark_cleaned")

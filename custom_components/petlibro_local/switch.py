@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -77,6 +78,8 @@ class PetlibroLightSwitch(PetlibroEntity, SwitchEntity):
 class PetlibroFilterLedSwitch(PetlibroEntity, SwitchEntity):
     """Control the filter status indicator."""
 
+    _attr_entity_category = EntityCategory.CONFIG
+
 
     def __init__(self, manager: PetlibroMqttManager) -> None:
         super().__init__(manager, "filter_indicator")
@@ -98,6 +101,8 @@ class PetlibroFilterLedSwitch(PetlibroEntity, SwitchEntity):
 
 class PetlibroLightScheduleSwitch(PetlibroEntity, SwitchEntity):
     """Enable the fountain's light schedule."""
+
+    _attr_entity_category = EntityCategory.CONFIG
 
 
     def __init__(self, manager: PetlibroMqttManager) -> None:

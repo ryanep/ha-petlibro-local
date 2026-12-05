@@ -8,7 +8,9 @@ from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.petlibro_local.coordinator import PetlibroMqttManager
 from homeassistant.core import HomeAssistant
+from homeassistant.const import EntityCategory
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.icon import async_get_icons
 from homeassistant.helpers.translation import async_get_translations
 
@@ -45,7 +47,9 @@ async def test_translated_entities(
     assert entity_icons["sensor"]["water_percentage"]["default"] == "mdi:water-percent"
     for platform, definitions in entity_icons.items():
         for key in definitions:
-            assert f"component.petlibro_local.entity.{platform}.{key}.name" in translations
+            assert (
+                f"component.petlibro_local.entity.{platform}.{key}.name" in translations
+            )
 
 
 async def test_entity_availability(
@@ -68,6 +72,61 @@ async def test_entity_availability(
     assert hass.states.get("sensor.fountain_water_weight").state == "unavailable"
     assert hass.states.get("number.fountain_cleaning_interval").state == "7"
     assert hass.states.get("binary_sensor.fountain_cleaning_due").state == "unknown"
+
+
+async def test_device_metadata(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    entity_registry: er.EntityRegistry,
+    device_registry: dr.DeviceRegistry,
+) -> None:
+    """Expose known hardware information and update versions when reported."""
+    with patch.object(PetlibroMqttManager, "async_setup", new=AsyncMock()):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    manager = entry.runtime_data
+    device = device_registry.async_get_device_by_identifier(
+        ("petlibro_local", "test-fountain"), entry.entry_id
+    )
+    assert device is not None
+    assert device.manufacturer == "Petlibro"
+    assert device.model == "Dockstream 2 Smart Fountain"
+    assert device.model_id == "PLWF106"
+    assert device.sw_version is None
+    manager.state.update(softwareVersion="0.0.17", hardwareVersion="1.0")
+    manager._notify()
+    updated = device_registry.async_get(device.id)
+    assert updated is not None
+    assert updated.sw_version == "0.0.17"
+    assert updated.hw_version == "1.0"
+    manager.state.update(softwareVersion=None, hardwareVersion="")
+    manager._notify()
+    updated = device_registry.async_get(device.id)
+    assert updated is not None
+    assert updated.sw_version == "0.0.17"
+    assert updated.hw_version == "1.0"
+
+    categories = {
+        entity.translation_key: entity.entity_category
+        for entity in er.async_entries_for_config_entry(entity_registry, entry.entry_id)
+    }
+    for key in (
+        "flow_on_duration",
+        "flow_off_interval",
+        "low_water_threshold",
+        "flow_mode",
+        "light_schedule",
+        "light_start",
+        "light_end",
+        "filter_indicator",
+        "reset_filter",
+        "mark_cleaned",
+    ):
+        assert categories[key] is EntityCategory.CONFIG
+    for key in ("refresh", "wifi_signal", "cleaning_due", "last_cleaned"):
+        assert categories[key] is EntityCategory.DIAGNOSTIC
+    assert categories["pump"] is None
+    assert categories["low_water"] is None
 
 
 async def test_refresh_button(hass: HomeAssistant, entry: MockConfigEntry) -> None:

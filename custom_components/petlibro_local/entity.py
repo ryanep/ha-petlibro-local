@@ -22,7 +22,8 @@ class PetlibroEntity(Entity):
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, manager.device_id)},
             manufacturer="Petlibro",
-            model=MODEL,
+            model="Dockstream 2 Smart Fountain",
+            model_id=MODEL,
             name=manager.name,
         )
 
