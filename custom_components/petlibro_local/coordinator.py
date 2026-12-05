@@ -121,7 +121,10 @@ class PetlibroMqttManager:
             self._save_consumption()
         self._update_consumption_state()
 
-        if not await mqtt.async_wait_for_mqtt_client(self.hass):
+        if (
+            not await mqtt.async_wait_for_mqtt_client(self.hass)
+            or not mqtt.is_connected(self.hass)
+        ):
             raise ConfigEntryNotReady("Home Assistant MQTT is not available")
         self.entry.async_on_unload(
             mqtt.async_subscribe_connection_status(self.hass, self._connection_changed)

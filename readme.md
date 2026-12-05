@@ -26,7 +26,14 @@ Other Dockstream fountains, cordless and RFID models, and Petlibro feeders are n
 
 The integration is intended for a fountain already connected to an authorized local MQTT setup. Configure Home Assistant's [MQTT integration](https://www.home-assistant.io/integrations/mqtt/) with authentication and appropriate client permissions before adding Petlibro Local.
 
-For development, copy the `custom_components/petlibro_local` directory into your Home Assistant configuration directory, restart Home Assistant, and open **Settings → Devices & services → Add integration → Petlibro Local**. Enter a name and the identifier for your existing authorized MQTT device. Setup checks Home Assistant's broker connection; the device must provide its own telemetry before its live entities become available.
+For development, copy the `custom_components/petlibro_local` directory into your Home Assistant configuration directory, restart Home Assistant, and open **Settings → Devices & services → Add integration → Petlibro Local**.
+
+| Setting | Description |
+| --- | --- |
+| Name | Label for the fountain in Home Assistant. |
+| MQTT topic identifier | Identifier of your existing authorized MQTT device. |
+
+Initial configuration checks the broker connection and waits up to 60 seconds for a live water reading. If no reading arrives, check that the fountain is connected and reporting and that the identifier is correct, then retry. Previously configured fountains can load when the broker is connected even if the device is temporarily offline; their live entities remain unavailable until telemetry returns.
 
 ## Maintenance
 
