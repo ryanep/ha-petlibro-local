@@ -8,14 +8,15 @@ from .const import RESERVOIR_CAPACITY_ML
 
 def valid_weight(value: Any) -> float | None:
     """Return a nonnegative finite measurement in grams."""
-    if (
-        not isinstance(value, int | float)
-        or isinstance(value, bool)
-        or not math.isfinite(value)
-        or value < 0
-    ):
+    if not isinstance(value, int | float) or isinstance(value, bool):
         return None
-    return float(value)
+    try:
+        weight = float(value)
+    except OverflowError:
+        return None
+    if not math.isfinite(weight) or weight < 0:
+        return None
+    return weight
 
 
 def calibrated_volume(weight: float, empty: float, full: float) -> float:

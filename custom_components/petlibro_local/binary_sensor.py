@@ -46,7 +46,9 @@ class PetlibroLowWaterSensor(PetlibroEntity, BinarySensorEntity):
         threshold = valid_weight(self.manager.state.get("lowWater"))
         if weight is None or threshold is None:
             return None
-        return weight == 0 or weight < threshold
+        return weight < threshold or (
+            weight == 0 and self.manager.calibration_range is not None
+        )
 
 
 class PetlibroFilterDueSensor(PetlibroEntity, BinarySensorEntity):
