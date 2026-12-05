@@ -71,6 +71,7 @@ class PetlibroMqttManager:
         self._last_drink = 0.0
         self._drinking_history: list[DrinkEstimate] = []
         self._weight_seen_at = 0.0
+        self._consumption_flushed = False
 
     @property
     def topic_root(self) -> str:
@@ -125,7 +126,7 @@ class PetlibroMqttManager:
         if self._rollover_consumption():
             self._save_consumption()
         self._update_consumption_state()
-        self.entry.async_on_unload(self._async_flush_consumption)
+        self.entry.async_on_unload(self.async_finish_consumption)
 
         if (
             not await mqtt.async_wait_for_mqtt_client(self.hass)
@@ -152,11 +153,9 @@ class PetlibroMqttManager:
             self._message_received,
             qos=0,
         )
-        self.entry.async_on_unload(self._unsubscribe)
         self._cancel_timer = async_track_time_interval(
             self.hass, self._availability_tick, timedelta(seconds=30)
         )
-        self.entry.async_on_unload(self._cancel_timer)
         try:
             async with asyncio.timeout(15):
                 await self._subscribed.wait()
@@ -471,9 +470,18 @@ class PetlibroMqttManager:
     def _save_consumption(self) -> None:
         self._store.async_delay_save(self._consumption_snapshot, 1)
 
-    async def _async_flush_consumption(self) -> None:
-        """Persist pending estimates before the entry can be reloaded."""
+    async def async_finish_consumption(self) -> None:
+        """Stop incoming consumption updates and persist pending estimates."""
+        if self._consumption_flushed:
+            return
+        if self._cancel_timer is not None:
+            self._cancel_timer()
+            self._cancel_timer = None
+        if self._unsubscribe is not None:
+            self._unsubscribe()
+            self._unsubscribe = None
         await self._store.async_save(self._consumption_snapshot())
+        self._consumption_flushed = True
 
     @property
     def drinking_history(self) -> list[DrinkEstimate]:

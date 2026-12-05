@@ -32,4 +32,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PetlibroConfigEntry) -> 
 
 async def async_unload_entry(hass: HomeAssistant, entry: PetlibroConfigEntry) -> bool:
     """Unload a configured PLWF106."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
+    await entry.runtime_data.async_finish_consumption()
+    return True
