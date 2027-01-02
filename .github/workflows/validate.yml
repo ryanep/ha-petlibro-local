@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235 # master
+      - uses: home-assistant/actions/hassfest@b379f2a9b424a9f96f6a40905d6c60cf5dae277b # master
   hacs:
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
